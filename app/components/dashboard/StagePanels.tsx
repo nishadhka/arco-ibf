@@ -21,6 +21,11 @@ function describe(stage: PipelineStage, hazard: string, range: string): string {
       return hazard === 'flood'
         ? `Daily flood risk, ${range}. Dates from ${MR_RANGE.start} use the medium-range CRMA network (five lead times); earlier dates use the daily BN.`
         : `Monthly drought outlook from the BN, ${range}.`;
+    case 'storylines':
+      // The epistemic verdict is the point of these events, and it is per
+      // event rather than per hazard, so the panel names what the stage is
+      // instead of summarising a judgement it cannot summarise.
+      return `22 reconstructed ${hazard} events with their forecasts, observations and an epistemic verdict · ${range}. Each carries 4-5 storylines chosen by rule from the ensemble.`;
   }
 }
 

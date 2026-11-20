@@ -101,8 +101,20 @@ const _EDGE: Record<string, { stroke: string; dash?: string; width: number }> = 
 
 /** Column order. Anything the schema declares outside this falls in at the end. */
 const _LAYERS = [
+  // `driver` and `summary` belong to the storyline DAGs rather than the
+  // operational one, and they are at the two ENDS of the causal order: ENSO,
+  // IOD and MJO drive everything, the summary concludes it. They are named
+  // here because anything the schema declares outside this list falls in at
+  // the END — so without them the four most upstream nodes in a storyline
+  // graph rendered to the right of its conclusion.
+  //
+  // Backward compatible: the operational payload declares neither, and a layer
+  // with no nodes is skipped rather than drawn empty.
+  'driver',
   'evidence', 'measurement', 'observation', 'hazard',
-  'context', 'risk', 'uncertainty', 'decision',
+  'context', 'risk', 'uncertainty',
+  'summary',
+  'decision',
 ] as const;
 
 /**

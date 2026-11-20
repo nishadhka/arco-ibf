@@ -1,9 +1,15 @@
 import type { DisasterType } from './emdat';
 import type { CrmaMrWindow } from './crma-mr';
 
-// Two stages. Risk Decisions was retired: decisions are rehearsed in the
-// scenario simulator, whose entry now sits in the risk-knowledge stage.
-export type PipelineStage = 'risk-knowledge' | 'risk-monitoring';
+// Three stages. Risk Decisions was retired — decisions are rehearsed in the
+// scenario simulator, whose entry sits in risk-knowledge — and `storylines`
+// was added for the 22 historical forecast events (11 flood, 11 drought) that
+// live under gs://crma-mdx-store/storylines/. That is a separate stage rather
+// than a mode inside risk-knowledge because it is keyed on an EVENT rather
+// than a date: its calendar cells are events, its window chips come from the
+// payload instead of a constant, and its DAG has nodes the operational network
+// does not have.
+export type PipelineStage = 'risk-knowledge' | 'risk-monitoring' | 'storylines';
 
 export interface CalendarConfig {
   mode: 'monthly' | 'daily';
@@ -35,5 +41,10 @@ export function getCalendarConfig(stage: PipelineStage, hazard: DisasterType): C
       return hazard === 'flood'
         ? { mode: 'daily', startYear: 2019, endYear: 2026 }
         : { mode: 'monthly', startYear: 1981, endYear: 2026 };
+    case 'storylines':
+      // The 22 events run 2019-2024. Monthly, because an event is a period
+      // rather than an initialisation — the calendar marks the month an event
+      // falls in and the click selects the event, not the day.
+      return { mode: 'monthly', startYear: 2019, endYear: 2024 };
   }
 }

@@ -17,10 +17,20 @@ const tabs: { id: PipelineStage; step: string; label: string; helper: string }[]
     label: 'Risk Monitoring',
     helper: 'Forecasts, thresholds & observations',
   },
+  {
+    id: 'storylines',
+    step: '3',
+    label: 'Storylines',
+    // "Storylines" also appears in stage 1's helper, where it means the curated
+    // EM-DAT narratives. These are a different thing — 22 reconstructed
+    // forecast events with their own evidence graphs — so the helper names the
+    // count and the hazards rather than repeating the word alone.
+    helper: '22 reconstructed events · 11 flood, 11 drought',
+  },
 ];
 
 /**
- * Stage (mode) — two-way segmented toggle in the dashboard control bar.
+ * Stage (mode) — segmented toggle in the dashboard control bar.
  *
  * Plain tab order + aria-pressed. Each button's helper text is a real
  * tooltip (aria-describedby) shown on hover AND keyboard focus, instead of a

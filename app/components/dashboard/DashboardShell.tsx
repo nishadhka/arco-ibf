@@ -26,6 +26,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const STAGE_NAME: Record<PipelineStage, string> = {
   'risk-knowledge': 'Risk Knowledge',
   'risk-monitoring': 'Risk Monitoring',
+  storylines: 'Storylines',
 };
 
 /** "2026-02-04" -> "04 Feb 2026", "2026-02" -> "Feb 2026". String-only: no Date, no timezone. */

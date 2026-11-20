@@ -12,6 +12,12 @@ const STAGE_TO_TAB: Record<string, string> = {
   // 'risk-decisions' → 'rd' was dropped with the stage. The rd/ objects in the
   // bucket are untouched but unreachable from the UI until a decision is made
   // to move them to rk/ or retire them.
+  //
+  // `storylines` is deliberately absent. Its narrative is not MDX in the
+  // bucket's tab layout: it is two whole markdown files under
+  // storylines/narrative/, served by /api/storylines/narrative/{hazard} and
+  // split per event by the caller. Adding a prefix here would send it looking
+  // for an `sl/` tab that does not exist.
 };
 
 export interface EventMdxMeta {

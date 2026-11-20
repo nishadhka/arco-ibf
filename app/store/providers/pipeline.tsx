@@ -13,7 +13,7 @@ import type { DisasterType } from 'app/types/emdat';
 import type { PipelineStage, PipelineState } from 'app/types/pipeline';
 import { CRMA_MR_WINDOWS, type CrmaMrWindow } from 'app/types/crma-mr';
 
-const VALID_STAGES: PipelineStage[] = ['risk-knowledge', 'risk-monitoring'];
+const VALID_STAGES: PipelineStage[] = ['risk-knowledge', 'risk-monitoring', 'storylines'];
 
 // Retired stage names still found in shared links → the stage that now holds
 // their content. `risk-decisions` became the scenario entry in risk-knowledge,

@@ -100,6 +100,7 @@ interface Props {
 const STAGE_NAMES: Record<string, { eyebrow: string; subject: string }> = {
   'risk-knowledge': { eyebrow: 'Risk Knowledge · EM-DAT', subject: 'disaster events' },
   'risk-monitoring': { eyebrow: 'Risk Monitoring', subject: 'risk calendar' },
+  storylines: { eyebrow: 'Storylines · reconstructed', subject: 'events' },
 };
 
 // Fixed label widths

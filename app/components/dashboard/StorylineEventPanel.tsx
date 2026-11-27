@@ -1,0 +1,242 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+
+import { CrmaMrDag } from 'app/components/mdx/CrmaMrDag';
+import { DagModal } from './DagModal';
+import {
+  ERA5_BADGE,
+  fetchStorylineDag,
+  fetchStorylineEventNarrative,
+  fetchStorylineIndex,
+  fetchStorylineNarrative,
+  isNeutralVerdict,
+  verdictRank,
+} from 'app/lib/storylines';
+import { evidenceKindOf } from 'app/types/storylines';
+import type {
+  EvidenceKind,
+  StorylineDagResponse,
+  StorylineIndexEntry,
+} from 'app/types/storylines';
+import { usePipelineStore } from 'app/store/providers/pipeline';
+
+/**
+ * One storyline event: its narrative beside its evidence graph.
+ *
+ * Two rules from the handover govern the whole panel, and both are about not
+ * flattening different kinds of claim into one picture:
+ *
+ *  1. **The verdict is the headline.** It is a judgement about what the
+ *     evidence supports, and it leads — above any probability.
+ *  2. **A forecast and a hindcast of the observed atmosphere never share a
+ *     scale.** `observed_atmosphere` values are explanations computed after
+ *     the fact; presenting them in the same style as a forecast claims
+ *     foreknowledge the model did not have. So window chips are grouped by
+ *     `window_kind` and each kind is styled distinctly.
+ */
+
+const KIND_LABEL: Record<EvidenceKind, string> = {
+  forecast: 'Forecast',
+  observed_atmosphere: 'Observed atmosphere (hindsight)',
+  observation: 'Observation',
+  mixed: 'Dekads (forecast + observed)',
+  summary: 'Summary',
+};
+
+// Ordered so the reader meets them in the order they may be trusted as
+// foreknowledge: what was forecast, then what the atmosphere actually did,
+// then what was observed on the ground.
+const KIND_ORDER: EvidenceKind[] = ['forecast', 'observed_atmosphere', 'mixed', 'observation'];
+
+const VERDICT_HEADER = ['#f3f4f6', '#deebf7', '#9ecae1', '#4292c6', '#1f6fb4'];
+
+function verdictHeaderColour(verdict: string): string {
+  if (isNeutralVerdict(verdict)) return '#f3f4f6';
+  const r = verdictRank(verdict);
+  return r === null ? '#f3f4f6' : VERDICT_HEADER[r - 1];
+}
+
+export function StorylineEventPanel() {
+  const { stage, selectedEventKey } = usePipelineStore();
+  const [entry, setEntry] = useState<StorylineIndexEntry | null>(null);
+  const [dag, setDag] = useState<StorylineDagResponse | null>(null);
+  const [md, setMd] = useState<string>('');
+  const [win, setWin] = useState<string | null>(null);
+  const [drawer, setDrawer] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  const on = stage === 'storylines' && !!selectedEventKey;
+
+  useEffect(() => {
+    if (!on || !selectedEventKey) return;
+    let dead = false;
+    setErr(null);
+    setDag(null);
+    setMd('');
+    setWin(null);
+    Promise.all([
+      fetchStorylineIndex(),
+      fetchStorylineDag(selectedEventKey),
+      fetchStorylineEventNarrative(selectedEventKey),
+    ])
+      .then(([idx, d, n]) => {
+        if (dead) return;
+        setEntry(idx.events.find((e) => e.event_id === selectedEventKey) ?? null);
+        setDag(d);
+        setMd(n.markdown);
+        setWin(d.windows[0] ?? null);
+      })
+      .catch((e) => !dead && setErr(String(e)));
+    return () => {
+      dead = true;
+    };
+  }, [on, selectedEventKey]);
+
+  /** Windows grouped by kind, in KIND_ORDER. */
+  const groups = useMemo(() => {
+    if (!dag) return [] as Array<[EvidenceKind, string[]]>;
+    const by = new Map<EvidenceKind, string[]>();
+    for (const w of dag.windows) {
+      const k = (dag.schema.window_kind?.[w] ?? 'forecast') as EvidenceKind;
+      by.set(k, [...(by.get(k) ?? []), w]);
+    }
+    return KIND_ORDER.filter((k) => by.has(k)).map(
+      (k) => [k, by.get(k) as string[]] as [EvidenceKind, string[]],
+    );
+  }, [dag]);
+
+  if (!on) return null;
+
+  const hdr = entry ? verdictHeaderColour(entry.verdict) : '#f3f4f6';
+
+  return (
+    <div className='card'>
+      <div className='card__header' style={{ background: hdr, borderRadius: '6px 6px 0 0' }}>
+        <div>
+          <p className='eyebrow'>Storyline · {selectedEventKey}</p>
+          <h3 style={{ margin: 0 }}>{entry?.label ?? selectedEventKey}</h3>
+          {entry && (
+            <>
+              {/* The verdict leads. It is the headline claim, and a probability
+                  read without it is a number without a warrant. */}
+              <p style={{ margin: '0.2rem 0 0', fontSize: '0.86rem', color: '#111827' }}>
+                <strong>Verdict: {entry.verdict}</strong>
+              </p>
+              <p style={{ margin: '0.1rem 0 0', fontSize: '0.78rem', color: '#374151' }}>
+                {entry.reading} · {ERA5_BADGE[entry.era5_check]}
+              </p>
+            </>
+          )}
+        </div>
+        <button type='button' className='usa-button usa-button--outline usa-button--small'
+          onClick={() => {
+            if (!entry) return;
+            fetchStorylineNarrative(entry.hazard)
+              .then((n) => setDrawer(n.markdown))
+              .catch((e) => setErr(String(e)));
+          }}>
+          cross-event sections and ledger
+        </button>
+        {err && <span className='usa-tag usa-tag--error'>load failed</span>}
+      </div>
+
+      {/* Window chips, grouped by kind. One flat row would invite reading a
+          seasonal forecast, a hindcast and a dekad as one progression. */}
+      {groups.length > 0 && (
+        <div style={{ padding: '6px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {groups.map(([kind, ws]) => (
+            <div key={kind} style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <span style={{
+                fontSize: '0.64rem', textTransform: 'uppercase', letterSpacing: '0.08em',
+                color: kind === 'observed_atmosphere' ? '#0d9488' : '#6b7280',
+                minWidth: 148,
+              }}>{KIND_LABEL[kind]}</span>
+              {ws.map((w) => (
+                <button key={w} type='button'
+                  onClick={() => setWin(w)}
+                  className={`chip ${win === w ? 'chip--active' : ''}`}
+                  style={kind === 'observed_atmosphere'
+                    ? { borderStyle: 'dashed', borderColor: '#0d9488' }
+                    : undefined}
+                  title={kind === 'observed_atmosphere'
+                    ? 'Computed after the event from the observed atmosphere — an explanation, not a forecast'
+                    : undefined}>
+                  {w.replace(/^dekad_/, '').replace(/^month_/, '')}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* The network. CrmaMrDag walks schema.nodes/edges, so it renders this
+          payload unchanged — which is why keeping horizontal columns mattered.
+          The per-node value bodies for the storyline-only keys (enso, iod,
+          regime, river_flow, …) are still to come; until then those boxes show
+          their unit. */}
+      {dag && win && (
+        <>
+          <div style={{ padding: '0 6px' }}>
+            <CrmaMrDag
+              schema={dag.schema as never}
+              basin={(Object.values(dag.basins)[0] ?? { static: {}, windows: {} }) as never}
+              window={win}
+              basinId={Object.keys(dag.basins)[0] ?? ''}
+              init={dag.dates?.focus?.start ?? dag.event_id}
+              season={dag.hazard as never}
+            />
+          </div>
+          <p style={{ padding: '0 10px 6px', fontSize: '0.7rem', color: '#374151' }}>
+            Value kind is <code>node_kind[node] ?? window_kind[window]</code>.{' '}
+            <strong style={{ color: '#0d9488' }}>Observed-atmosphere</strong> values are
+            explanations in hindsight, never forecasts. Null evidence is marginalised —
+            greyed, not zero. Sources are never averaged.
+          </p>
+        </>
+      )}
+
+      {/* Storylines table */}
+      {dag?.storylines?.length ? (
+        <div style={{ padding: '0 10px 10px' }}>
+          <p className='eyebrow' style={{ margin: '0 0 3px' }}>
+            {dag.storylines.length} storylines
+            {dag.storyline_flags?.length
+              ? ` · ${dag.storyline_flags.join(', ')}`
+              : ''}
+          </p>
+          <table className='usa-table usa-table--borderless' style={{ fontSize: '0.74rem', margin: 0 }}>
+            <thead><tr><th>id</th><th>kind</th><th>source</th><th>member</th><th>metric</th></tr></thead>
+            <tbody>
+              {dag.storylines.map((s, i) => (
+                <tr key={String(s.id ?? i)}>
+                  <td><code>{String(s.id ?? '—')}</code></td>
+                  <td>{String(s.kind ?? '—')}</td>
+                  <td>{String(s.source ?? '—')}</td>
+                  <td>{s.member == null ? '—' : String(s.member)}</td>
+                  <td>{s.metric == null ? '—' : String(s.metric)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+
+      <DagModal open={!!drawer} onClose={() => setDrawer(null)}
+        title={`${entry?.hazard ?? ''} — cross-event sections and epistemic ledger`}>
+        <pre style={{ whiteSpace: 'pre-wrap', fontSize: '0.74rem', padding: '0.5rem',
+          maxWidth: 820, color: '#111827' }}>{drawer}</pre>
+      </DagModal>
+
+      {md && (
+        <details style={{ padding: '0 10px 10px' }} open>
+          <summary style={{ cursor: 'pointer', fontSize: '0.78rem', fontWeight: 700 }}>
+            Narrative
+          </summary>
+          <pre style={{ whiteSpace: 'pre-wrap', fontSize: '0.74rem', color: '#111827',
+            maxHeight: 420, overflow: 'auto', margin: '4px 0 0' }}>{md}</pre>
+        </details>
+      )}
+    </div>
+  );
+}

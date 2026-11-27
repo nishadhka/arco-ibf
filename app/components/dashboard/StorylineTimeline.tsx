@@ -1,0 +1,232 @@
+'use client';
+
+import * as d3 from 'd3';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+
+import { useResizeObserver } from 'app/utilities/hooks/useResizeObserver';
+import {
+  ERA5_BADGE,
+  byCountryThenHazard,
+  fetchStorylineIndex,
+  isNeutralVerdict,
+  verdictRank,
+} from 'app/lib/storylines';
+import type { StorylineIndexEntry } from 'app/types/storylines';
+import { usePipelineStore } from 'app/store/providers/pipeline';
+
+/**
+ * The 22 storylines on one time axis — 11 countries, each split into a flood
+ * row and a drought row.
+ *
+ * **One request, no DAG fetches.** Everything drawn here comes from
+ * `/api/storylines/index` (30 KB): the period, the focus, the forecast issue
+ * dates and, for droughts, the dekads. The DAGs are ~40-55 KB each and 22 of
+ * them would be a megabyte to draw a bar chart.
+ *
+ * Colour is `verdict`, through `verdictRank` — an explicit lookup, never a
+ * prefix match. Verdicts that say no judgement is supported ("none warranted",
+ * "ambiguous: none warranted") are **grey and never a hazard colour**: a
+ * reader scanning for red must not find it where the producer said there is
+ * nothing to find.
+ */
+
+// One sequential ramp per hazard, light -> dark with verdict rank, so rank is
+// readable as depth and hazard as hue. Not the status palette: these are
+// strengths of an epistemic judgement, not states.
+const FLOOD_RAMP = ['#deebf7', '#9ecae1', '#4292c6', '#1f6fb4', '#08306b'];
+const DROUGHT_RAMP = ['#fee6ce', '#fdae6b', '#e6701f', '#bf4f04', '#7f2704'];
+const NEUTRAL = '#9ca3af';
+
+const ROW_H = 13;
+const PAD_L = 92;
+const PAD_R = 14;
+const PAD_T = 26;
+
+function colourOf(e: StorylineIndexEntry): string {
+  if (isNeutralVerdict(e.verdict)) return NEUTRAL;
+  const r = verdictRank(e.verdict);
+  if (r === null) return NEUTRAL;
+  return (e.hazard === 'flood' ? FLOOD_RAMP : DROUGHT_RAMP)[r - 1];
+}
+
+type Hover = { e: StorylineIndexEntry; x: number; y: number; init?: string } | null;
+
+export function StorylineTimeline() {
+  const { stage, setHazard, setSelectedEventKey, selectedEventKey } = usePipelineStore();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const { width } = useResizeObserver(boxRef, 960, 320);
+  const [events, setEvents] = useState<StorylineIndexEntry[]>([]);
+  const [err, setErr] = useState<string | null>(null);
+  const [hover, setHover] = useState<Hover>(null);
+
+  useEffect(() => {
+    if (stage !== 'storylines') return;
+    let dead = false;
+    fetchStorylineIndex()
+      .then((d) => !dead && setEvents(d.events))
+      .catch((e) => !dead && setErr(String(e)));
+    return () => {
+      dead = true;
+    };
+  }, [stage]);
+
+  const isos = useMemo(
+    () => Array.from(new Set(events.map((e) => e.iso))).sort(),
+    [events],
+  );
+
+  const x = useMemo(
+    () =>
+      d3
+        .scaleUtc()
+        // Fixed domain, not data-derived: the axis should not shift when the
+        // producer adds an event, and a reader comparing two visits needs the
+        // same ruler. 2016-01 .. 2024-12 covers the corpus with room.
+        .domain([new Date('2016-01-01'), new Date('2024-12-31')])
+        .range([PAD_L, Math.max(PAD_L + 120, width - PAD_R)]),
+    [width],
+  );
+
+  const rowY = (e: StorylineIndexEntry) =>
+    PAD_T + (isos.indexOf(e.iso) * 2 + (e.hazard === 'flood' ? 0 : 1)) * ROW_H;
+
+  const height = PAD_T + isos.length * 2 * ROW_H + 24;
+  const d = (s: string) => x(new Date(s));
+
+  if (stage !== 'storylines') return null;
+
+  return (
+    <div className='card' ref={boxRef}>
+      <div className='card__header'>
+        <div>
+          <p className='eyebrow'>Storylines · 22 reconstructed events</p>
+          <h3>Event timeline</h3>
+          <p className='text-base-dark' style={{ fontSize: '0.78rem', margin: '0.25rem 0 0' }}>
+            Thin bar: the event period. Thick bar: the focus — the wettest 15-day
+            spell for a flood, the failed season for a drought. Ticks: forecast
+            issue dates. Faint ticks on droughts: dekads. Colour is the{' '}
+            <strong>epistemic verdict</strong>, not severity; grey means the
+            producer judged that no verdict is warranted.
+          </p>
+        </div>
+        {err && <span className='usa-tag usa-tag--error'>index unavailable</span>}
+      </div>
+
+      <div style={{ position: 'relative' }}>
+        <svg width={width} height={height} role='img'
+          aria-label='Timeline of 22 storyline events by country and hazard'>
+          {/* year gridlines */}
+          {d3.utcYear.range(new Date('2016-01-01'), new Date('2025-01-01')).map((t) => (
+            <g key={+t}>
+              <line x1={x(t)} x2={x(t)} y1={PAD_T - 6} y2={height - 20}
+                stroke='#e5e7eb' strokeWidth={1} />
+              <text x={x(t)} y={height - 7} textAnchor='middle' fontSize='8' fill='#6b7280'>
+                {t.getUTCFullYear()}
+              </text>
+            </g>
+          ))}
+
+          {/* country labels, one per pair of rows */}
+          {isos.map((iso, i) => (
+            <text key={iso} x={PAD_L - 8} y={PAD_T + (i * 2 + 1) * ROW_H - 1}
+              textAnchor='end' fontSize='9' fontWeight='700' fill='#374151'>{iso}</text>
+          ))}
+          {isos.map((iso, i) => (
+            <g key={`${iso}-hz`}>
+              <text x={6} y={PAD_T + i * 2 * ROW_H + 9} fontSize='6.5' fill='#6b7280'>flood</text>
+              <text x={6} y={PAD_T + (i * 2 + 1) * ROW_H + 9} fontSize='6.5' fill='#6b7280'>drought</text>
+            </g>
+          ))}
+
+          {events.slice().sort(byCountryThenHazard).map((e) => {
+            const y = rowY(e);
+            const c = colourOf(e);
+            const sel = selectedEventKey === e.event_id;
+            return (
+              <g key={e.event_id}
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  // Keep hazard in sync, or the rest of the page shows the
+                  // other hazard's calendar for the selected event.
+                  setHazard(e.hazard);
+                  setSelectedEventKey(e.event_id);
+                }}
+                onMouseLeave={() => setHover(null)}>
+                {/* period — thin */}
+                <rect x={d(e.dates.period.start)} y={y + 5}
+                  width={Math.max(1, d(e.dates.period.end) - d(e.dates.period.start))}
+                  height={2} fill={c} opacity={0.5} />
+                {/* dekads — faint ticks, droughts only */}
+                {(e.dates.dekads ?? []).map((k) => (
+                  <line key={k} x1={d(k)} x2={d(k)} y1={y + 2} y2={y + 10}
+                    stroke={c} strokeWidth={0.5} opacity={0.35} />
+                ))}
+                {/* focus — thick */}
+                <rect x={d(e.dates.focus.start)} y={y + 1}
+                  width={Math.max(2, d(e.dates.focus.end) - d(e.dates.focus.start))}
+                  height={ROW_H - 4} rx={1.5} fill={c}
+                  stroke={sel ? '#111827' : 'none'} strokeWidth={sel ? 1.4 : 0}
+                  onMouseEnter={() => setHover({ e, x: d(e.dates.focus.start), y })} />
+                {/* forecast issue dates */}
+                {Object.entries(e.dates.inits ?? {}).map(([k, v]) => (
+                  <line key={k} x1={d(v)} x2={d(v)} y1={y} y2={y + ROW_H - 2}
+                    stroke='#111827' strokeWidth={0.8} opacity={0.65}
+                    onMouseEnter={() => setHover({ e, x: d(v), y, init: `${k} ${v}` })} />
+                ))}
+                {/* era5 badge: a filled dot for yes, hollow for partly, none for no */}
+                {e.era5_check !== 'no' && (
+                  <circle cx={d(e.dates.focus.end) + 5} cy={y + ROW_H / 2 - 1} r={2.1}
+                    fill={e.era5_check === 'yes' ? '#0d9488' : '#ffffff'}
+                    stroke='#0d9488' strokeWidth={0.9} />
+                )}
+              </g>
+            );
+          })}
+        </svg>
+
+        {hover && (
+          <div style={{
+            position: 'absolute', left: Math.min(hover.x, width - 230), top: hover.y + 18,
+            background: '#ffffff', border: '1px solid #d4d4d8', borderRadius: 6,
+            padding: '6px 8px', fontSize: '0.72rem', maxWidth: 230,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.1)', pointerEvents: 'none', zIndex: 5,
+          }}>
+            <div style={{ fontWeight: 700, color: '#111827' }}>{hover.e.label}</div>
+            <div style={{ color: '#374151' }}>
+              focus {hover.e.dates.focus.start} → {hover.e.dates.focus.end}
+              {hover.e.dates.focus.name ? ` · ${hover.e.dates.focus.name}` : ''}
+            </div>
+            <div style={{ color: '#374151' }}>
+              verdict <strong>{hover.e.verdict}</strong>
+            </div>
+            <div style={{ color: '#374151' }}>{hover.e.reading}</div>
+            <div style={{ color: '#6b7280' }}>{ERA5_BADGE[hover.e.era5_check]}</div>
+            {hover.init && <div style={{ color: '#6b7280' }}>issued {hover.init}</div>}
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap',
+        padding: '4px 10px 8px', fontSize: '0.7rem', color: '#374151' }}>
+        <span><strong>verdict</strong></span>
+        {['low', 'medium-low', 'medium', 'medium-high', 'high'].map((lab, i) => (
+          <span key={lab} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+            <span style={{ width: 9, height: 9, borderRadius: 2, background: FLOOD_RAMP[i] }} />
+            <span style={{ width: 9, height: 9, borderRadius: 2, background: DROUGHT_RAMP[i] }} />
+            {lab}
+          </span>
+        ))}
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+          <span style={{ width: 9, height: 9, borderRadius: 2, background: NEUTRAL }} />
+          none warranted / ambiguous
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+          <svg width='10' height='10'><circle cx='5' cy='5' r='2.1' fill='#0d9488' /></svg>
+          ERA5 confirmed
+          <svg width='10' height='10'><circle cx='5' cy='5' r='2.1' fill='#fff' stroke='#0d9488' /></svg>
+          partly
+        </span>
+      </div>
+    </div>
+  );
+}

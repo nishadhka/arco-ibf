@@ -118,7 +118,12 @@ function buildUrl(
     }
   }
   // Event key (only meaningful at risk-knowledge) wins over month for MDX lookup.
-  if (selectedEventKey && stage === 'risk-knowledge') {
+  // Storylines are keyed on the event too, so `?event=` must survive there or
+  // a selected storyline is unshareable — and the timeline's whole job is to
+  // set it. Risk-monitoring is still excluded: its event key is derived from
+  // the date rather than chosen, so writing it would add a parameter the user
+  // never picked.
+  if (selectedEventKey && (stage === 'risk-knowledge' || stage === 'storylines')) {
     params.set('event', selectedEventKey);
   }
   // Lead window travels in the URL only where it means something: the

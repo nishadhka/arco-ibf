@@ -15,6 +15,8 @@ import { DisasterMap } from './DisasterMap';
 import { MarkdownPanel } from './MarkdownPanel';
 import { HazardChips } from './HazardChips';
 import { StagePanels } from './StagePanels';
+import { StorylineEventPanel } from './StorylineEventPanel';
+import { StorylineTimeline } from './StorylineTimeline';
 import { BoundaryDagPanel } from './BoundaryDagPanel';
 import { BoundaryCrmaMrPanel } from './BoundaryCrmaMrPanel';
 import { BoundaryDagPanelDrought } from './BoundaryDagPanelDrought';
@@ -369,6 +371,20 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
           (/scenario, /scenario/[eventId]) is unchanged. */}
       {stage === 'risk-knowledge' && (
         <DecisionScenarios scenarios={scenarios} hazard={hazard} eventKey={selectedEventKey} />
+      )}
+
+      {/* Storylines: the 22 reconstructed events. The timeline is the stage's
+          index — a click selects an event, and the panels below read that. It
+          sits outside the quad console because its x-axis is nine years wide
+          and a quarter-pane would compress 2016-2024 into something unreadable.
+          Self-gating, like the DAG panels. */}
+      {stage === 'storylines' && (
+        <div className='grid-row margin-top-1'>
+          <div className='tablet:grid-col-12'>
+            <StorylineTimeline />
+            <StorylineEventPanel />
+          </div>
+        </div>
       )}
 
 

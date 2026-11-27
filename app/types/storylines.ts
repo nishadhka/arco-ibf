@@ -22,16 +22,69 @@
 
 export type StorylineHazard = 'flood' | 'drought';
 
+/** The four kinds of evidence, and the reason the whole schema carries them.
+ *
+ * A forecast and a hindcast of the observed atmosphere are both probabilities
+ * on 0..1, and putting them on one colour scale says they are the same kind of
+ * claim. They are not: one was available before the event, the other is an
+ * explanation computed afterwards. `observed_atmosphere` values are
+ * **explanations in hindsight and never forecasts**.
+ *
+ * `mixed` is a window holding more than one kind — the dekad windows do, which
+ * is why a value's kind comes from `node_kind[node] ?? window_kind[window]`
+ * and not from the window alone.
+ */
+export type EvidenceKind =
+  | 'forecast'
+  | 'observed_atmosphere'
+  | 'observation'
+  | 'summary'
+  | 'mixed';
+
+/** `yes` / `partly` / `no` — a closed set, unlike `verdict`. */
+export type Era5Check = 'yes' | 'partly' | 'no';
+
+export interface StorylineFocus {
+  /** `wettest_15_day_spell` for a flood, `failed_season` for a drought. */
+  kind: string;
+  start: string;
+  end: string;
+  name?: string;
+  months?: string[];
+}
+
+export interface StorylineDates {
+  period: { start: string; end: string };
+  /** The thick bar on the timeline. */
+  focus: StorylineFocus;
+  /** Forecast issue dates per system — `seas5`, `s2s_refc`, `mr`, `mr_peak`. */
+  inits: Record<string, string>;
+  /**
+   * Dekad start dates, **drought events only** (11 of 22). They start on the
+   * 1st, 11th and 21st, so the gap after the 21st is the rest of the month: 8
+   * days out of February, 10 or 11 otherwise. Do not assume a 10-day stride.
+   */
+  dekads?: string[];
+}
+
 export interface StorylineIndexEntry {
   event_id: string;
   hazard: StorylineHazard;
   iso: string;
-  /** Free text — see the note above. Label only. */
+  /** e.g. "Somalia, Oct–Dec 2023 flood". */
+  label: string;
+  /** Free text — see the note above. Label only; use `verdictRank`. */
   verdict: string;
+  era5_check: Era5Check;
+  /** One sentence, e.g. "explained by the observed atmosphere; partly forecast". */
+  reading: string;
+  dates: StorylineDates;
+  /** Relative to `layer4/`, e.g. `dag/narrative/som-flood-2023.md`. */
+  narrative_md: string;
   windows: string[];
   n_basins: number;
   n_storylines: number;
-  /** Relative to `layer4/`, e.g. `dag/flood/storyline-dag-ken-flood-2024.json`. */
+  /** Relative to `layer4/`, e.g. `dag/flood/storyline-dag-som-flood-2023.json`. */
   path: string;
 }
 
@@ -83,6 +136,25 @@ export interface StorylineSchema {
   edges: StorylineEdge[];
   static: string[];
   per_window: string[];
+  /** Kind per window. Dekad windows are `mixed`. */
+  window_kind: Record<string, EvidenceKind>;
+  /** Per-node override. **Takes precedence over `window_kind`.** */
+  node_kind: Record<string, EvidenceKind>;
+  /** Kind per source name — `era5`, `cpc_oni`, `cpc_dmi`, `seas5`, `s2s`. */
+  source_kind: Record<string, EvidenceKind>;
+}
+
+/**
+ * The rule, in one place: a value's kind is the node's if the node declares
+ * one, else the window's. Never the window alone — the dekad windows are
+ * `mixed` and hold a forecast row beside an observed-atmosphere row.
+ */
+export function evidenceKindOf(
+  node: string,
+  window: string,
+  schema: StorylineSchema,
+): EvidenceKind {
+  return schema.node_kind?.[node] ?? schema.window_kind?.[window] ?? 'forecast';
 }
 
 export interface StorylineEntry {
@@ -98,6 +170,9 @@ export interface StorylineDagResponse {
   event_id: string;
   hazard: StorylineHazard;
   iso: string;
+  label: string;
+  dates: StorylineDates;
+  narrative_md: string;
   event: Record<string, unknown>;
   windows: string[];
   schema: StorylineSchema;

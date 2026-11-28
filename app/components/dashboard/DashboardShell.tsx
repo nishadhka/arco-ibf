@@ -15,8 +15,8 @@ import { DisasterMap } from './DisasterMap';
 import { MarkdownPanel } from './MarkdownPanel';
 import { HazardChips } from './HazardChips';
 import { StagePanels } from './StagePanels';
-import { useStorylineFocus } from 'app/lib/hooks/useStorylineFocus';
 import { StorylineEventPanel } from './StorylineEventPanel';
+import { StorylineList } from './StorylineList';
 import { StorylineTimeline } from './StorylineTimeline';
 import { BoundaryDagPanel } from './BoundaryDagPanel';
 import { BoundaryCrmaMrPanel } from './BoundaryCrmaMrPanel';
@@ -283,10 +283,6 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
   const isRK = stage === 'risk-knowledge';
   const isSL = stage === 'storylines';
   const isRM = stage === 'risk-monitoring';
-  // Daily for a flood's 15-day spell, monthly for a drought's failed season.
-  const focusSpan = useStorylineFocus(
-    isSL ? selectedEventKey : null, calendarConfig.mode,
-  );
   const hazardName = hazard === 'drought' ? 'Drought' : 'Flood';
   const period = `${calendarConfig.mode === 'daily' ? 'Daily' : 'Monthly'}, ${
     calendarConfig.startYear === calendarConfig.endYear
@@ -337,26 +333,24 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
             event panel below are the whole stage. */}
         <div className={`dash-console__body dash-console__body--quad${isRK ? ' dash-console__body--rk' : ''}`}>
           <div className='dash-console__pane dash-console__pane--event'>
-            {isRK ? <EventListPanel /> : isSL ? null : <MarkdownPanel />}
+            {isRK ? <EventListPanel /> : isSL ? <StorylineList /> : <MarkdownPanel />}
           </div>
           <div className='dash-console__pane dash-console__pane--cal'>
-            {/* The calendar stays at the storylines stage, monthly, because
-                the focus months are worth seeing against the other hazards'
-                record — FRONTEND_WALKTHROUGH asks for exactly that. What it
-                must NOT be there is a date picker: a storyline is selected on
-                the timeline by event, and the DAG's lead axis is the window
-                chips, not a day. */}
-            <DisasterCalendar
-              mode={calendarConfig.mode}
-              startYear={calendarConfig.startYear}
-              endYear={calendarConfig.endYear}
-              // MARKED, not isolated. windowStart/windowEnd dims and un-clicks
-              // everything outside the span, which left two months of a
-              // nine-year calendar live and the rest inert — a dead calendar,
-              // not a highlighted one. highlightStart/End only outlines.
-              highlightStart={isSL ? (focusSpan?.start ?? undefined) : undefined}
-              highlightEnd={isSL ? (focusSpan?.end ?? undefined) : undefined}
-            />
+            {/* No calendar at the storylines stage. A date grid is the wrong
+                index for a thing addressed by event: it asks the reader to work
+                out which cell holds the event they want before they can open
+                it. The list in the pane to the left names all twenty-two, and
+                the timeline below carries the time structure — period, focus,
+                inits, dekads — which is where that belongs. Tried as a
+                highlighted monthly grid first; removed because usable beats
+                buildable. */}
+            {isSL ? null : (
+              <DisasterCalendar
+                mode={calendarConfig.mode}
+                startYear={calendarConfig.startYear}
+                endYear={calendarConfig.endYear}
+              />
+            )}
           </div>
           <div className='dash-console__pane dash-console__pane--map'>
             {/* The map and its lead row as one block in the map column. */}
@@ -371,17 +365,8 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
                   <DisasterMap />
                 </>
               ) : null}
-              {/* The storylines map is per-BASIN and per-window, so it lives
-                  in the event panel beside the graph rather than here: it only
-                  means anything once an event and a window are chosen. An
-                  empty pane reads as broken, so say what is missing. */}
-              {isSL && (
-                <p style={{ fontSize: '0.74rem', color: '#6b7280', padding: '10px 4px' }}>
-                  {selectedEventKey
-                    ? 'The basin map for this event is below, beside its evidence graph — it is keyed on the selected lead window.'
-                    : 'Pick an event on the timeline below. Its basin map and evidence graph open there.'}
-                </p>
-              )}
+              {/* Nothing here at storylines: the basin map is keyed on the
+                  selected window and lives with the evidence it belongs to. */}
             </div>
           </div>
           {isRK ? (

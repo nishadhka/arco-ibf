@@ -1,0 +1,1390 @@
+{
+ "events": [
+  {
+   "event_id": "bdi-drought-2021",
+   "hazard": "drought",
+   "iso": "BDI",
+   "label": "Burundi, Season A (Sep\u2013Dec) 2021 drought",
+   "dates": {
+    "period": {
+     "start": "2021-01-01",
+     "end": "2022-12-31",
+     "registry_years": [
+      2021,
+      2022
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Season A (Sep-Dec) 2021",
+     "start": "2021-09-01",
+     "end": "2021-12-31",
+     "months": [
+      "2021-09",
+      "2021-10",
+      "2021-11",
+      "2021-12"
+     ]
+    },
+    "inits": {
+     "seas5": "2021-08-01",
+     "s2s_refc": "2021-08-07"
+    },
+    "dekads": [
+     "2021-09-01",
+     "2021-09-11",
+     "2021-09-21",
+     "2021-10-01",
+     "2021-10-11",
+     "2021-10-21",
+     "2021-11-01",
+     "2021-11-11",
+     "2021-11-21",
+     "2021-12-01",
+     "2021-12-11",
+     "2021-12-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/bdi-drought-2021.md",
+   "verdict": "medium-low (CHIRPS weakens)",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "seas5_M5",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2021-09",
+    "month_2021-10",
+    "month_2021-11",
+    "month_2021-12",
+    "dekad_2021-09-01",
+    "dekad_2021-09-11",
+    "dekad_2021-09-21",
+    "dekad_2021-10-01",
+    "dekad_2021-10-11",
+    "dekad_2021-10-21",
+    "dekad_2021-11-01",
+    "dekad_2021-11-11",
+    "dekad_2021-11-21",
+    "dekad_2021-12-01",
+    "dekad_2021-12-11",
+    "dekad_2021-12-21"
+   ],
+   "era5_check": "no",
+   "reading": "explained by the observed atmosphere (no forecast assessment)",
+   "n_basins": 2,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-bdi-drought-2021.json"
+  },
+  {
+   "event_id": "bdi-flood-2023",
+   "hazard": "flood",
+   "iso": "BDI",
+   "label": "Burundi, Oct\u2013Dec 2023 flood",
+   "dates": {
+    "period": {
+     "start": "2023-10-01",
+     "end": "2023-12-31"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2023-11-02",
+     "end": "2023-11-16"
+    },
+    "inits": {
+     "seas5": "2023-09-01",
+     "s2s_refc": "2023-09-05",
+     "mr": "2023-09-21",
+     "s2s_d1_10": "2023-09-21",
+     "mr_peak": "2023-10-30"
+    }
+   },
+   "narrative_md": "dag/narrative/bdi-flood-2023.md",
+   "verdict": "high",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2023-10-01",
+    "dekad_2023-10-11",
+    "dekad_2023-10-21",
+    "dekad_2023-11-01",
+    "dekad_2023-11-11",
+    "dekad_2023-11-21",
+    "dekad_2023-12-01",
+    "dekad_2023-12-11",
+    "dekad_2023-12-21"
+   ],
+   "era5_check": "yes",
+   "reading": "explained by the observed atmosphere and forecast",
+   "n_basins": 2,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-bdi-flood-2023.json"
+  },
+  {
+   "event_id": "dji-drought-2022",
+   "hazard": "drought",
+   "iso": "DJI",
+   "label": "Djibouti, Diraac/Sougum (Mar\u2013May) 2022 drought",
+   "dates": {
+    "period": {
+     "start": "2021-01-01",
+     "end": "2023-12-31",
+     "registry_years": [
+      2021,
+      2023
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Diraac/Sougum (Mar-May) 2022",
+     "start": "2022-03-01",
+     "end": "2022-05-31",
+     "months": [
+      "2022-03",
+      "2022-04",
+      "2022-05"
+     ]
+    },
+    "inits": {
+     "seas5": "2022-02-01",
+     "s2s_refc": "2022-02-03"
+    },
+    "dekads": [
+     "2022-03-01",
+     "2022-03-11",
+     "2022-03-21",
+     "2022-04-01",
+     "2022-04-11",
+     "2022-04-21",
+     "2022-05-01",
+     "2022-05-11",
+     "2022-05-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/dji-drought-2022.md",
+   "verdict": "high (obs), low (forecast)",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2022-03",
+    "month_2022-04",
+    "month_2022-05",
+    "dekad_2022-03-01",
+    "dekad_2022-03-11",
+    "dekad_2022-03-21",
+    "dekad_2022-04-01",
+    "dekad_2022-04-11",
+    "dekad_2022-04-21",
+    "dekad_2022-05-01",
+    "dekad_2022-05-11",
+    "dekad_2022-05-21"
+   ],
+   "era5_check": "partly",
+   "reading": "explained by the observed atmosphere; not forecast at season lead (season-lead skill for this season is near zero: a limit, not a failure)",
+   "n_basins": 3,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-dji-drought-2022.json"
+  },
+  {
+   "event_id": "dji-flood-2019",
+   "hazard": "flood",
+   "iso": "DJI",
+   "label": "Djibouti, Nov 2019 flood",
+   "dates": {
+    "period": {
+     "start": "2019-11-01",
+     "end": "2019-11-30"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2019-11-16",
+     "end": "2019-11-30"
+    },
+    "inits": {
+     "seas5": "2019-10-01",
+     "s2s_refc": "2019-10-07",
+     "mr": "2019-10-22",
+     "s2s_d1_10": "2019-10-21",
+     "mr_peak": "2019-11-13"
+    }
+   },
+   "narrative_md": "dag/narrative/dji-flood-2019.md",
+   "verdict": "high",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2019-11-01",
+    "dekad_2019-11-11",
+    "dekad_2019-11-21"
+   ],
+   "era5_check": "yes",
+   "reading": "explained by the observed atmosphere and forecast",
+   "n_basins": 3,
+   "n_storylines": 4,
+   "path": "dag/flood/storyline-dag-dji-flood-2019.json"
+  },
+  {
+   "event_id": "eri-drought-2021",
+   "hazard": "drought",
+   "iso": "ERI",
+   "label": "Eritrea, Azmera (Mar\u2013May) 2022 drought",
+   "dates": {
+    "period": {
+     "start": "2021-01-01",
+     "end": "2023-12-31",
+     "registry_years": [
+      2021,
+      2023
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Azmera (Mar-May) 2022",
+     "start": "2022-03-01",
+     "end": "2022-05-31",
+     "months": [
+      "2022-03",
+      "2022-04",
+      "2022-05"
+     ]
+    },
+    "inits": {
+     "seas5": "2022-02-01",
+     "s2s_refc": "2022-02-03"
+    },
+    "dekads": [
+     "2022-03-01",
+     "2022-03-11",
+     "2022-03-21",
+     "2022-04-01",
+     "2022-04-11",
+     "2022-04-21",
+     "2022-05-01",
+     "2022-05-11",
+     "2022-05-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/eri-drought-2021.md",
+   "verdict": "high (obs), low (forecast)",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2022-03",
+    "month_2022-04",
+    "month_2022-05",
+    "dekad_2022-03-01",
+    "dekad_2022-03-11",
+    "dekad_2022-03-21",
+    "dekad_2022-04-01",
+    "dekad_2022-04-11",
+    "dekad_2022-04-21",
+    "dekad_2022-05-01",
+    "dekad_2022-05-11",
+    "dekad_2022-05-21"
+   ],
+   "era5_check": "partly",
+   "reading": "explained by the observed atmosphere; not forecast at season lead (season-lead skill for this season is near zero: a limit, not a failure)",
+   "n_basins": 5,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-eri-drought-2021.json"
+  },
+  {
+   "event_id": "eri-flood-2024",
+   "hazard": "flood",
+   "iso": "ERI",
+   "label": "Eritrea, Apr\u2013May 2024 flood",
+   "dates": {
+    "period": {
+     "start": "2024-04-01",
+     "end": "2024-05-31"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2024-04-20",
+     "end": "2024-05-04"
+    },
+    "inits": {
+     "seas5": "2024-03-01",
+     "s2s_refc": "2024-03-07",
+     "mr": "2024-03-22",
+     "mr_peak": "2024-04-17"
+    }
+   },
+   "narrative_md": "dag/narrative/eri-flood-2024.md",
+   "verdict": "low",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2024-04-01",
+    "dekad_2024-04-11",
+    "dekad_2024-04-21",
+    "dekad_2024-05-01",
+    "dekad_2024-05-11",
+    "dekad_2024-05-21"
+   ],
+   "era5_check": "partly",
+   "reading": "partly explained by the observed atmosphere; not forecast",
+   "n_basins": 5,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-eri-flood-2024.json"
+  },
+  {
+   "event_id": "eth-drought-2021",
+   "hazard": "drought",
+   "iso": "ETH",
+   "label": "Ethiopia, Belg (Feb\u2013May) 2022 drought",
+   "dates": {
+    "period": {
+     "start": "2020-01-01",
+     "end": "2023-12-31",
+     "registry_years": [
+      2020,
+      2023
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Belg (Feb-May) 2022",
+     "start": "2022-02-01",
+     "end": "2022-05-31",
+     "months": [
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05"
+     ]
+    },
+    "inits": {
+     "seas5": "2022-01-01",
+     "s2s_refc": "2022-01-07"
+    },
+    "dekads": [
+     "2022-02-01",
+     "2022-02-11",
+     "2022-02-21",
+     "2022-03-01",
+     "2022-03-11",
+     "2022-03-21",
+     "2022-04-01",
+     "2022-04-11",
+     "2022-04-21",
+     "2022-05-01",
+     "2022-05-11",
+     "2022-05-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/eth-drought-2021.md",
+   "verdict": "high (obs), medium (forecast)",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "seas5_M5",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2022-02",
+    "month_2022-03",
+    "month_2022-04",
+    "month_2022-05",
+    "dekad_2022-02-01",
+    "dekad_2022-02-11",
+    "dekad_2022-02-21",
+    "dekad_2022-03-01",
+    "dekad_2022-03-11",
+    "dekad_2022-03-21",
+    "dekad_2022-04-01",
+    "dekad_2022-04-11",
+    "dekad_2022-04-21",
+    "dekad_2022-05-01",
+    "dekad_2022-05-11",
+    "dekad_2022-05-21"
+   ],
+   "era5_check": "partly",
+   "reading": "explained by the observed atmosphere; not forecast at season lead (season-lead skill for this season is near zero: a limit, not a failure)",
+   "n_basins": 18,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-eth-drought-2021.json"
+  },
+  {
+   "event_id": "eth-flood-2024",
+   "hazard": "flood",
+   "iso": "ETH",
+   "label": "Ethiopia, Apr\u2013May 2024 flood",
+   "dates": {
+    "period": {
+     "start": "2024-04-01",
+     "end": "2024-05-31"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2024-04-20",
+     "end": "2024-05-04"
+    },
+    "inits": {
+     "seas5": "2024-03-01",
+     "s2s_refc": "2024-03-07",
+     "mr": "2024-03-22",
+     "mr_peak": "2024-04-17"
+    }
+   },
+   "narrative_md": "dag/narrative/eth-flood-2024.md",
+   "verdict": "medium-high",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2024-04-01",
+    "dekad_2024-04-11",
+    "dekad_2024-04-21",
+    "dekad_2024-05-01",
+    "dekad_2024-05-11",
+    "dekad_2024-05-21"
+   ],
+   "era5_check": "yes",
+   "reading": "partly explained by the observed atmosphere; forecast",
+   "n_basins": 18,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-eth-flood-2024.json"
+  },
+  {
+   "event_id": "ken-drought-2022",
+   "hazard": "drought",
+   "iso": "KEN",
+   "label": "Kenya, short rains (OND) 2021 drought",
+   "dates": {
+    "period": {
+     "start": "2020-01-01",
+     "end": "2023-12-31",
+     "registry_years": [
+      2020,
+      2023
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Short rains (OND) 2021",
+     "start": "2021-10-01",
+     "end": "2021-12-31",
+     "months": [
+      "2021-10",
+      "2021-11",
+      "2021-12"
+     ]
+    },
+    "inits": {
+     "seas5": "2021-09-01",
+     "s2s_refc": "2021-09-05"
+    },
+    "dekads": [
+     "2021-10-01",
+     "2021-10-11",
+     "2021-10-21",
+     "2021-11-01",
+     "2021-11-11",
+     "2021-11-21",
+     "2021-12-01",
+     "2021-12-11",
+     "2021-12-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/ken-drought-2022.md",
+   "verdict": "medium-high",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2021-10",
+    "month_2021-11",
+    "month_2021-12",
+    "dekad_2021-10-01",
+    "dekad_2021-10-11",
+    "dekad_2021-10-21",
+    "dekad_2021-11-01",
+    "dekad_2021-11-11",
+    "dekad_2021-11-21",
+    "dekad_2021-12-01",
+    "dekad_2021-12-11",
+    "dekad_2021-12-21"
+   ],
+   "era5_check": "partly",
+   "reading": "explained by the observed atmosphere and forecast",
+   "n_basins": 12,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-ken-drought-2022.json"
+  },
+  {
+   "event_id": "ken-flood-2024",
+   "hazard": "flood",
+   "iso": "KEN",
+   "label": "Kenya, Apr\u2013May 2024 flood",
+   "dates": {
+    "period": {
+     "start": "2024-04-01",
+     "end": "2024-05-31"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2024-04-21",
+     "end": "2024-05-05"
+    },
+    "inits": {
+     "seas5": "2024-03-01",
+     "s2s_refc": "2024-03-07",
+     "mr": "2024-03-22",
+     "mr_peak": "2024-04-18"
+    }
+   },
+   "narrative_md": "dag/narrative/ken-flood-2024.md",
+   "verdict": "high",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2024-04-01",
+    "dekad_2024-04-11",
+    "dekad_2024-04-21",
+    "dekad_2024-05-01",
+    "dekad_2024-05-11",
+    "dekad_2024-05-21"
+   ],
+   "era5_check": "yes",
+   "reading": "explained by the observed atmosphere and forecast",
+   "n_basins": 12,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-ken-flood-2024.json"
+  },
+  {
+   "event_id": "rwa-drought-2016",
+   "hazard": "drought",
+   "iso": "RWA",
+   "label": "Rwanda, Season A (Sep\u2013Dec) 2016 drought",
+   "dates": {
+    "period": {
+     "start": "2016-01-01",
+     "end": "2017-12-31",
+     "registry_years": [
+      2016,
+      2017
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Season A (Sep-Dec) 2016",
+     "start": "2016-09-01",
+     "end": "2016-12-31",
+     "months": [
+      "2016-09",
+      "2016-10",
+      "2016-11",
+      "2016-12"
+     ]
+    },
+    "inits": {
+     "seas5": "2016-08-01",
+     "s2s_refc": "2016-08-07"
+    },
+    "dekads": [
+     "2016-09-01",
+     "2016-09-11",
+     "2016-09-21",
+     "2016-10-01",
+     "2016-10-11",
+     "2016-10-21",
+     "2016-11-01",
+     "2016-11-11",
+     "2016-11-21",
+     "2016-12-01",
+     "2016-12-11",
+     "2016-12-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/rwa-drought-2016.md",
+   "verdict": "high",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "seas5_M5",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2016-09",
+    "month_2016-10",
+    "month_2016-11",
+    "month_2016-12",
+    "dekad_2016-09-01",
+    "dekad_2016-09-11",
+    "dekad_2016-09-21",
+    "dekad_2016-10-01",
+    "dekad_2016-10-11",
+    "dekad_2016-10-21",
+    "dekad_2016-11-01",
+    "dekad_2016-11-11",
+    "dekad_2016-11-21",
+    "dekad_2016-12-01",
+    "dekad_2016-12-11",
+    "dekad_2016-12-21"
+   ],
+   "era5_check": "partly",
+   "reading": "explained by the observed atmosphere; partly forecast",
+   "n_basins": 2,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-rwa-drought-2016.json"
+  },
+  {
+   "event_id": "rwa-flood-2023",
+   "hazard": "flood",
+   "iso": "RWA",
+   "label": "Rwanda, May 2023 flood",
+   "dates": {
+    "period": {
+     "start": "2023-05-01",
+     "end": "2023-05-31"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2023-05-01",
+     "end": "2023-05-15"
+    },
+    "inits": {
+     "seas5": "2023-04-01",
+     "s2s_refc": "2023-04-05",
+     "mr": "2023-04-21",
+     "s2s_d1_10": "2023-04-21",
+     "mr_peak": "2023-04-26"
+    }
+   },
+   "narrative_md": "dag/narrative/rwa-flood-2023.md",
+   "verdict": "medium (mesoscale, medium-range predictable)",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2023-05-01",
+    "dekad_2023-05-11",
+    "dekad_2023-05-21"
+   ],
+   "era5_check": "yes",
+   "reading": "forecast caught it; not explained by the large-scale state (local / mesoscale processes)",
+   "n_basins": 2,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-rwa-flood-2023.json"
+  },
+  {
+   "event_id": "sdn-drought-2022",
+   "hazard": "drought",
+   "iso": "SDN",
+   "label": "Sudan, Kharif (Jun-Sep) 2023 drought",
+   "dates": {
+    "period": {
+     "start": "2020-01-01",
+     "end": "2023-12-31",
+     "registry_years": [
+      2020,
+      2023
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Kharif (Jun-Sep) 2023",
+     "start": "2023-06-01",
+     "end": "2023-09-30",
+     "months": [
+      "2023-06",
+      "2023-07",
+      "2023-08",
+      "2023-09"
+     ]
+    },
+    "inits": {
+     "seas5": "2023-05-01",
+     "s2s_refc": "2023-05-07"
+    },
+    "dekads": [
+     "2023-06-01",
+     "2023-06-11",
+     "2023-06-21",
+     "2023-07-01",
+     "2023-07-11",
+     "2023-07-21",
+     "2023-08-01",
+     "2023-08-11",
+     "2023-08-21",
+     "2023-09-01",
+     "2023-09-11",
+     "2023-09-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/sdn-drought-2022.md",
+   "verdict": "ambiguous: none warranted",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "seas5_M5",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2023-06",
+    "month_2023-07",
+    "month_2023-08",
+    "month_2023-09",
+    "dekad_2023-06-01",
+    "dekad_2023-06-11",
+    "dekad_2023-06-21",
+    "dekad_2023-07-01",
+    "dekad_2023-07-11",
+    "dekad_2023-07-21",
+    "dekad_2023-08-01",
+    "dekad_2023-08-11",
+    "dekad_2023-08-21",
+    "dekad_2023-09-01",
+    "dekad_2023-09-11",
+    "dekad_2023-09-21"
+   ],
+   "era5_check": "partly",
+   "reading": "no event to explain (verdict: none warranted)",
+   "n_basins": 15,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-sdn-drought-2022.json"
+  },
+  {
+   "event_id": "sdn-flood-2024",
+   "hazard": "flood",
+   "iso": "SDN",
+   "label": "Sudan, Jul\u2013Aug 2024 flood",
+   "dates": {
+    "period": {
+     "start": "2024-07-01",
+     "end": "2024-08-31"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2024-08-04",
+     "end": "2024-08-18"
+    },
+    "inits": {
+     "seas5": "2024-06-01",
+     "s2s_refc": "2024-06-05",
+     "mr": "2024-06-21",
+     "mr_peak": "2024-08-01"
+    }
+   },
+   "narrative_md": "dag/narrative/sdn-flood-2024.md",
+   "verdict": "medium",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2024-07-01",
+    "dekad_2024-07-11",
+    "dekad_2024-07-21",
+    "dekad_2024-08-01",
+    "dekad_2024-08-11",
+    "dekad_2024-08-21"
+   ],
+   "era5_check": "partly",
+   "reading": "partly explained by the observed atmosphere; forecast",
+   "n_basins": 15,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-sdn-flood-2024.json"
+  },
+  {
+   "event_id": "som-drought-2022",
+   "hazard": "drought",
+   "iso": "SOM",
+   "label": "Somalia, Deyr (OND) 2021 drought",
+   "dates": {
+    "period": {
+     "start": "2020-01-01",
+     "end": "2023-12-31",
+     "registry_years": [
+      2020,
+      2023
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Deyr (OND) 2021",
+     "start": "2021-10-01",
+     "end": "2021-12-31",
+     "months": [
+      "2021-10",
+      "2021-11",
+      "2021-12"
+     ]
+    },
+    "inits": {
+     "seas5": "2021-09-01",
+     "s2s_refc": "2021-09-05"
+    },
+    "dekads": [
+     "2021-10-01",
+     "2021-10-11",
+     "2021-10-21",
+     "2021-11-01",
+     "2021-11-11",
+     "2021-11-21",
+     "2021-12-01",
+     "2021-12-11",
+     "2021-12-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/som-drought-2022.md",
+   "verdict": "high",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2021-10",
+    "month_2021-11",
+    "month_2021-12",
+    "dekad_2021-10-01",
+    "dekad_2021-10-11",
+    "dekad_2021-10-21",
+    "dekad_2021-11-01",
+    "dekad_2021-11-11",
+    "dekad_2021-11-21",
+    "dekad_2021-12-01",
+    "dekad_2021-12-11",
+    "dekad_2021-12-21"
+   ],
+   "era5_check": "partly",
+   "reading": "explained by the observed atmosphere and forecast",
+   "n_basins": 17,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-som-drought-2022.json"
+  },
+  {
+   "event_id": "som-flood-2023",
+   "hazard": "flood",
+   "iso": "SOM",
+   "label": "Somalia, Oct\u2013Dec 2023 flood",
+   "dates": {
+    "period": {
+     "start": "2023-10-01",
+     "end": "2023-12-31"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2023-10-25",
+     "end": "2023-11-08"
+    },
+    "inits": {
+     "seas5": "2023-09-01",
+     "s2s_refc": "2023-09-05",
+     "mr": "2023-09-21",
+     "s2s_d1_10": "2023-09-21",
+     "mr_peak": "2023-10-22"
+    }
+   },
+   "narrative_md": "dag/narrative/som-flood-2023.md",
+   "verdict": "high",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2023-10-01",
+    "dekad_2023-10-11",
+    "dekad_2023-10-21",
+    "dekad_2023-11-01",
+    "dekad_2023-11-11",
+    "dekad_2023-11-21",
+    "dekad_2023-12-01",
+    "dekad_2023-12-11",
+    "dekad_2023-12-21"
+   ],
+   "era5_check": "yes",
+   "reading": "explained by the observed atmosphere; partly forecast",
+   "n_basins": 17,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-som-flood-2023.json"
+  },
+  {
+   "event_id": "ssd-drought-2022",
+   "hazard": "drought",
+   "iso": "SSD",
+   "label": "South Sudan, Main rains (May-Sep) 2019 drought",
+   "dates": {
+    "period": {
+     "start": "2019-01-01",
+     "end": "2022-12-31",
+     "registry_years": [
+      2019,
+      2022
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Main rains (May-Sep) 2019",
+     "start": "2019-05-01",
+     "end": "2019-09-30",
+     "months": [
+      "2019-05",
+      "2019-06",
+      "2019-07",
+      "2019-08",
+      "2019-09"
+     ]
+    },
+    "inits": {
+     "seas5": "2019-04-01",
+     "s2s_refc": "2019-04-05"
+    },
+    "dekads": [
+     "2019-05-01",
+     "2019-05-11",
+     "2019-05-21",
+     "2019-06-01",
+     "2019-06-11",
+     "2019-06-21",
+     "2019-07-01",
+     "2019-07-11",
+     "2019-07-21",
+     "2019-08-01",
+     "2019-08-11",
+     "2019-08-21",
+     "2019-09-01",
+     "2019-09-11",
+     "2019-09-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/ssd-drought-2022.md",
+   "verdict": "none warranted",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "seas5_M5",
+    "seas5_M6",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2019-05",
+    "month_2019-06",
+    "month_2019-07",
+    "month_2019-08",
+    "month_2019-09",
+    "dekad_2019-05-01",
+    "dekad_2019-05-11",
+    "dekad_2019-05-21",
+    "dekad_2019-06-01",
+    "dekad_2019-06-11",
+    "dekad_2019-06-21",
+    "dekad_2019-07-01",
+    "dekad_2019-07-11",
+    "dekad_2019-07-21",
+    "dekad_2019-08-01",
+    "dekad_2019-08-11",
+    "dekad_2019-08-21",
+    "dekad_2019-09-01",
+    "dekad_2019-09-11",
+    "dekad_2019-09-21"
+   ],
+   "era5_check": "yes",
+   "reading": "no event to explain (verdict: none warranted)",
+   "n_basins": 8,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-ssd-drought-2022.json"
+  },
+  {
+   "event_id": "ssd-flood-2024",
+   "hazard": "flood",
+   "iso": "SSD",
+   "label": "South Sudan, Sep\u2013Oct 2024 flood",
+   "dates": {
+    "period": {
+     "start": "2024-09-01",
+     "end": "2024-10-31"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2024-09-19",
+     "end": "2024-10-03"
+    },
+    "inits": {
+     "seas5": "2024-08-01",
+     "s2s_refc": "2024-08-07",
+     "mr": "2024-08-22",
+     "mr_peak": "2024-09-16"
+    }
+   },
+   "narrative_md": "dag/narrative/ssd-flood-2024.md",
+   "verdict": "low (needs observed Nile levels)",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2024-09-01",
+    "dekad_2024-09-11",
+    "dekad_2024-09-21",
+    "dekad_2024-10-01",
+    "dekad_2024-10-11",
+    "dekad_2024-10-21"
+   ],
+   "era5_check": "yes",
+   "reading": "forecast partly caught it; not explained by the large-scale state",
+   "n_basins": 8,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-ssd-flood-2024.json"
+  },
+  {
+   "event_id": "tza-drought-2022",
+   "hazard": "drought",
+   "iso": "TZA",
+   "label": "Tanzania, Masika (MAM) 2022 drought",
+   "dates": {
+    "period": {
+     "start": "2022-01-01",
+     "end": "2023-12-31",
+     "registry_years": [
+      2022,
+      2023
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Masika (MAM) 2022",
+     "start": "2022-03-01",
+     "end": "2022-05-31",
+     "months": [
+      "2022-03",
+      "2022-04",
+      "2022-05"
+     ]
+    },
+    "inits": {
+     "seas5": "2022-02-01",
+     "s2s_refc": "2022-02-03"
+    },
+    "dekads": [
+     "2022-03-01",
+     "2022-03-11",
+     "2022-03-21",
+     "2022-04-01",
+     "2022-04-11",
+     "2022-04-21",
+     "2022-05-01",
+     "2022-05-11",
+     "2022-05-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/tza-drought-2022.md",
+   "verdict": "low (CHIRPS weakens)",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2022-03",
+    "month_2022-04",
+    "month_2022-05",
+    "dekad_2022-03-01",
+    "dekad_2022-03-11",
+    "dekad_2022-03-21",
+    "dekad_2022-04-01",
+    "dekad_2022-04-11",
+    "dekad_2022-04-21",
+    "dekad_2022-05-01",
+    "dekad_2022-05-11",
+    "dekad_2022-05-21"
+   ],
+   "era5_check": "partly",
+   "reading": "partly explained by the observed atmosphere; not forecast at season lead",
+   "n_basins": 11,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-tza-drought-2022.json"
+  },
+  {
+   "event_id": "tza-flood-2023",
+   "hazard": "flood",
+   "iso": "TZA",
+   "label": "Tanzania, Nov 2023 \u2013 Apr 2024 flood",
+   "dates": {
+    "period": {
+     "start": "2023-11-01",
+     "end": "2024-04-30"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2024-01-02",
+     "end": "2024-01-16"
+    },
+    "inits": {
+     "seas5": "2023-10-01",
+     "s2s_refc": "2023-10-07",
+     "mr": "2023-10-22",
+     "s2s_d1_10": "2023-10-21",
+     "mr_peak": "2023-12-30"
+    }
+   },
+   "narrative_md": "dag/narrative/tza-flood-2023.md",
+   "verdict": "high",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2023-11-01",
+    "dekad_2023-11-11",
+    "dekad_2023-11-21",
+    "dekad_2023-12-01",
+    "dekad_2023-12-11",
+    "dekad_2023-12-21",
+    "dekad_2024-01-01",
+    "dekad_2024-01-11",
+    "dekad_2024-01-21",
+    "dekad_2024-02-01",
+    "dekad_2024-02-11",
+    "dekad_2024-02-21",
+    "dekad_2024-03-01",
+    "dekad_2024-03-11",
+    "dekad_2024-03-21",
+    "dekad_2024-04-01",
+    "dekad_2024-04-11",
+    "dekad_2024-04-21"
+   ],
+   "era5_check": "yes",
+   "reading": "partly explained by the observed atmosphere; forecast",
+   "n_basins": 11,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-tza-flood-2023.json"
+  },
+  {
+   "event_id": "uga-drought-2022",
+   "hazard": "drought",
+   "iso": "UGA",
+   "label": "Uganda, Unimodal rains (Apr-Sep) 2022 drought",
+   "dates": {
+    "period": {
+     "start": "2021-01-01",
+     "end": "2022-12-31",
+     "registry_years": [
+      2021,
+      2022
+     ]
+    },
+    "focus": {
+     "kind": "failed_season",
+     "name": "Unimodal rains (Apr-Sep) 2022",
+     "start": "2022-04-01",
+     "end": "2022-09-30",
+     "months": [
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-07",
+      "2022-08",
+      "2022-09"
+     ]
+    },
+    "inits": {
+     "seas5": "2022-03-01",
+     "s2s_refc": "2022-03-07"
+    },
+    "dekads": [
+     "2022-04-01",
+     "2022-04-11",
+     "2022-04-21",
+     "2022-05-01",
+     "2022-05-11",
+     "2022-05-21",
+     "2022-06-01",
+     "2022-06-11",
+     "2022-06-21",
+     "2022-07-01",
+     "2022-07-11",
+     "2022-07-21",
+     "2022-08-01",
+     "2022-08-11",
+     "2022-08-21",
+     "2022-09-01",
+     "2022-09-11",
+     "2022-09-21"
+    ]
+   },
+   "narrative_md": "dag/narrative/uga-drought-2022.md",
+   "verdict": "local deficit (Karamoja)",
+   "windows": [
+    "seas5_M2",
+    "seas5_M3",
+    "seas5_M4",
+    "seas5_M5",
+    "seas5_M6",
+    "seas5_M7",
+    "s2s_d25",
+    "seas5_season",
+    "observed",
+    "era5_season",
+    "month_2022-04",
+    "month_2022-05",
+    "month_2022-06",
+    "month_2022-07",
+    "month_2022-08",
+    "month_2022-09",
+    "dekad_2022-04-01",
+    "dekad_2022-04-11",
+    "dekad_2022-04-21",
+    "dekad_2022-05-01",
+    "dekad_2022-05-11",
+    "dekad_2022-05-21",
+    "dekad_2022-06-01",
+    "dekad_2022-06-11",
+    "dekad_2022-06-21",
+    "dekad_2022-07-01",
+    "dekad_2022-07-11",
+    "dekad_2022-07-21",
+    "dekad_2022-08-01",
+    "dekad_2022-08-11",
+    "dekad_2022-08-21",
+    "dekad_2022-09-01",
+    "dekad_2022-09-11",
+    "dekad_2022-09-21"
+   ],
+   "era5_check": "no",
+   "reading": "explained by the observed atmosphere; not forecast at season lead (season-lead skill for this season is near zero: a limit, not a failure)",
+   "n_basins": 5,
+   "n_storylines": 5,
+   "path": "dag/drought/storyline-dag-uga-drought-2022.json"
+  },
+  {
+   "event_id": "uga-flood-2023",
+   "hazard": "flood",
+   "iso": "UGA",
+   "label": "Uganda, Aug\u2013Sep 2023 flood",
+   "dates": {
+    "period": {
+     "start": "2023-08-01",
+     "end": "2023-09-30"
+    },
+    "focus": {
+     "kind": "wettest_15_day_spell",
+     "start": "2023-09-06",
+     "end": "2023-09-20"
+    },
+    "inits": {
+     "seas5": "2023-07-01",
+     "s2s_refc": "2023-07-07",
+     "mr": "2023-07-22",
+     "s2s_d1_10": "2023-07-21",
+     "mr_peak": "2023-09-03"
+    }
+   },
+   "narrative_md": "dag/narrative/uga-flood-2023.md",
+   "verdict": "medium-low",
+   "windows": [
+    "seas5",
+    "s2s_d25",
+    "s2s_d10",
+    "mr_D1",
+    "mr_D2-3",
+    "mr_D4-5",
+    "mr_D6-7",
+    "mr_D8-10",
+    "era5_spell",
+    "dekad_2023-08-01",
+    "dekad_2023-08-11",
+    "dekad_2023-08-21",
+    "dekad_2023-09-01",
+    "dekad_2023-09-11",
+    "dekad_2023-09-21"
+   ],
+   "era5_check": "yes",
+   "reading": "forecast partly caught it; not explained by the large-scale state",
+   "n_basins": 5,
+   "n_storylines": 5,
+   "path": "dag/flood/storyline-dag-uga-flood-2023.json"
+  }
+ ]
+}

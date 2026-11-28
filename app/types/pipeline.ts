@@ -42,9 +42,17 @@ export function getCalendarConfig(stage: PipelineStage, hazard: DisasterType): C
         ? { mode: 'daily', startYear: 2019, endYear: 2026 }
         : { mode: 'monthly', startYear: 1981, endYear: 2026 };
     case 'storylines':
-      // The 22 events run 2019-2024. Monthly, because an event is a period
-      // rather than an initialisation — the calendar marks the month an event
-      // falls in and the click selects the event, not the day.
-      return { mode: 'monthly', startYear: 2019, endYear: 2024 };
+      // Granularity follows what the hazard's focus actually is. A flood's
+      // focus is the wettest 15-DAY spell, so a monthly calendar cannot show
+      // it — the whole spell collapses into one or two cells. A drought's is a
+      // failed season, which is months by construction and gains nothing from
+      // a daily grid.
+      //
+      // The corpus runs 2016-01 to 2024-10, so the range starts at 2016 — an
+      // earlier version said 2019 and would have clipped rwa-drought-2016 and
+      // the two other 2016 events entirely.
+      return hazard === 'flood'
+        ? { mode: 'daily', startYear: 2016, endYear: 2024 }
+        : { mode: 'monthly', startYear: 2016, endYear: 2024 };
   }
 }

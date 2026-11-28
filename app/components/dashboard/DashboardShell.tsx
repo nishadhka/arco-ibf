@@ -15,6 +15,7 @@ import { DisasterMap } from './DisasterMap';
 import { MarkdownPanel } from './MarkdownPanel';
 import { HazardChips } from './HazardChips';
 import { StagePanels } from './StagePanels';
+import { useStorylineFocus } from 'app/lib/hooks/useStorylineFocus';
 import { StorylineEventPanel } from './StorylineEventPanel';
 import { StorylineTimeline } from './StorylineTimeline';
 import { BoundaryDagPanel } from './BoundaryDagPanel';
@@ -282,6 +283,10 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
   const isRK = stage === 'risk-knowledge';
   const isSL = stage === 'storylines';
   const isRM = stage === 'risk-monitoring';
+  // Daily for a flood's 15-day spell, monthly for a drought's failed season.
+  const focusSpan = useStorylineFocus(
+    isSL ? selectedEventKey : null, calendarConfig.mode,
+  );
   const hazardName = hazard === 'drought' ? 'Drought' : 'Flood';
   const period = `${calendarConfig.mode === 'daily' ? 'Daily' : 'Monthly'}, ${
     calendarConfig.startYear === calendarConfig.endYear
@@ -345,6 +350,13 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
               mode={calendarConfig.mode}
               startYear={calendarConfig.startYear}
               endYear={calendarConfig.endYear}
+              // At the storylines stage the selected event's focus becomes the
+              // calendar window: its span is fully coloured and the rest stays
+              // as muted context. Reusing the scenario-mode prop rather than
+              // adding a second highlight path through 1,100 lines of d3 — the
+              // behaviour it already documents is the behaviour wanted here.
+              windowStart={isSL ? (focusSpan?.start ?? undefined) : undefined}
+              windowEnd={isSL ? (focusSpan?.end ?? undefined) : undefined}
             />
           </div>
           <div className='dash-console__pane dash-console__pane--map'>

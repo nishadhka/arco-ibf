@@ -72,3 +72,33 @@ describe('storyline <-> scenario cross-link', () => {
     expect(u).toContain('event=som-flood-2023');
   });
 });
+
+describe('focus spans are usable at each calendar granularity', () => {
+  it('a flood focus is a short day span; a drought focus is whole months', async () => {
+    const idx = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'app/lib/__fixtures__/storyline-index.json'), 'utf8'),
+    );
+    const flood = idx.events.find((e: never) => (e as { event_id: string }).event_id === 'som-flood-2023');
+    const drought = idx.events.find((e: never) => (e as { event_id: string }).event_id === 'ken-drought-2022');
+    // A flood's focus is the wettest 15-day spell — truncating it to a month
+    // would collapse the whole thing into one or two cells.
+    const days = (a: string, b: string) =>
+      (Date.parse(b) - Date.parse(a)) / 86_400_000 + 1;
+    expect(days(flood.dates.focus.start, flood.dates.focus.end)).toBeLessThanOrEqual(16);
+    expect(flood.dates.focus.kind).toBe('wettest_15_day_spell');
+    // A drought's is a season: whole months, so YYYY-MM truncation is lossless.
+    expect(drought.dates.focus.kind).toBe('failed_season');
+    expect(drought.dates.focus.start.slice(8)).toBe('01');
+    expect(drought.dates.focus.months.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('the corpus starts in 2016, so the calendar range must not start at 2019', () => {
+    const idx = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'app/lib/__fixtures__/storyline-index.json'), 'utf8'),
+    );
+    const earliest = idx.events
+      .map((e: never) => (e as { dates: { period: { start: string } } }).dates.period.start)
+      .sort()[0];
+    expect(earliest.slice(0, 4)).toBe('2016');
+  });
+});

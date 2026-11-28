@@ -22,10 +22,14 @@ function describe(stage: PipelineStage, hazard: string, range: string): string {
         ? `Daily flood risk, ${range}. Dates from ${MR_RANGE.start} use the medium-range CRMA network (five lead times); earlier dates use the daily BN.`
         : `Monthly drought outlook from the BN, ${range}.`;
     case 'storylines':
+      // No `range` here. It comes from getCalendarConfig and describes a
+      // calendar's years; this stage has no calendar, so quoting it claimed a
+      // monthly grid that is not on the page.
+      //
       // The epistemic verdict is the point of these events, and it is per
       // event rather than per hazard, so the panel names what the stage is
       // instead of summarising a judgement it cannot summarise.
-      return `22 reconstructed ${hazard} events with their forecasts, observations and an epistemic verdict · ${range}. Each carries 4-5 storylines chosen by rule from the ensemble.`;
+      return `22 reconstructed events (11 flood, 11 drought) with their forecasts, the observed atmosphere, observations and an epistemic verdict. Pick one from the list or the timeline; each carries 4-5 storylines chosen by rule from the ensemble.`;
   }
 }
 

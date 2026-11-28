@@ -315,10 +315,14 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
         <header className='dash-console__bar'>
           <div className='dash-console__head'>
             <p className='ds-eyebrow'>
-              {hazardName} · {STAGE_NAME[stage]} · {period}
+              {/* `period` is the CALENDAR's year range, so it is meaningless
+                  where there is no calendar. Storylines names its own extent
+                  instead of borrowing one. */}
+              {hazardName} · {STAGE_NAME[stage]}
+              {isSL ? ' · 22 events, 2016–2024' : ` · ${period}`}
             </p>
             <h2 className='ds-card__title' id='dash-console-title'>
-              Calendar &amp; map
+              {isSL ? 'Events' : 'Calendar & map'}
             </h2>
           </div>
           <ConsoleSelection />

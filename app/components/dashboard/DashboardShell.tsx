@@ -335,16 +335,17 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
             {isRK ? <EventListPanel /> : isSL ? null : <MarkdownPanel />}
           </div>
           <div className='dash-console__pane dash-console__pane--cal'>
-            {/* Storylines mark events, not dates: the timeline below is the
-                index for that stage, and a second date calendar beside it
-                would offer a granularity the data does not have. */}
-            {isSL ? null : (
-              <DisasterCalendar
-                mode={calendarConfig.mode}
-                startYear={calendarConfig.startYear}
-                endYear={calendarConfig.endYear}
-              />
-            )}
+            {/* The calendar stays at the storylines stage, monthly, because
+                the focus months are worth seeing against the other hazards'
+                record — FRONTEND_WALKTHROUGH asks for exactly that. What it
+                must NOT be there is a date picker: a storyline is selected on
+                the timeline by event, and the DAG's lead axis is the window
+                chips, not a day. */}
+            <DisasterCalendar
+              mode={calendarConfig.mode}
+              startYear={calendarConfig.startYear}
+              endYear={calendarConfig.endYear}
+            />
           </div>
           <div className='dash-console__pane dash-console__pane--map'>
             {/* The map and its lead row as one block in the map column. */}

@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 import { DagModal } from './DagModal';
 import { StorylineDag } from './StorylineDag';
+import { StorylineMap } from './StorylineMap';
 import {
   ERA5_BADGE,
   fetchStorylineDag,
@@ -212,8 +213,13 @@ export function StorylineEventPanel() {
               ))}
             </div>
           )}
-          <div style={{ padding: '0 6px' }}>
+          {/* Graph and map side by side: the map answers "where", the graph
+              "why", and reading one without the other is how a basin maximum
+              gets taken for a location. */}
+          <div style={{ display: 'grid', gap: 8, padding: '0 6px',
+            gridTemplateColumns: 'minmax(0, 2fr) minmax(260px, 1fr)' }}>
             <StorylineDag dag={dag} window={win} basinId={basin} />
+            <StorylineMap dag={dag} window={win} selectedBasin={basin} onPick={setBasin} />
           </div>
           <p style={{ padding: '0 10px 6px', fontSize: '0.7rem', color: '#374151' }}>
             Fields come from <code>schema.display</code>; a value&apos;s kind is{' '}

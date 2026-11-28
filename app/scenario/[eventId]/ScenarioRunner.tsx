@@ -369,11 +369,20 @@ function ScenarioBoard({ scenario }: { scenario: Scenario }) {
                 epistemic verdict for this event, which is the evidence behind
                 the lesson rather than a second version of it. */}
             {storylineForScenario(scenario.event_id) && (
-              <Link className='scn-secondary'
+              <Link
                 href={storylineHref(
                   storylineForScenario(scenario.event_id) as string,
                   scenario.hazard,
                 )}
+                // A bordered chip, not bare link text. It sat in a row of
+                // plain metadata spans and read as an underlined word, which
+                // gave no hint it leaves the scenario for a different view.
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 4,
+                  border: '1px solid currentColor', borderRadius: 999,
+                  padding: '1px 9px', fontSize: '0.74rem', fontWeight: 600,
+                  textDecoration: 'none', lineHeight: 1.6,
+                }}
                 title='The reconstructed forecast storyline for this event: forecasts, observed atmosphere and an epistemic verdict'>
                 storyline evidence →
               </Link>

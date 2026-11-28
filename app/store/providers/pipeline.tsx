@@ -98,6 +98,76 @@ function reducer(state: PipelineState, action: Action): PipelineState {
  * Monthly modes use ?month=YYYY-MM, daily modes use ?date=YYYY-MM-DD.
  * For simplicity we include both if present — the one that matches wins on restore.
  */
+/**
+ * The read half of the URL round-trip, as a pure function so it can be tested.
+ *
+ * It was an effect body, and that is why a bug lived in it: the WRITE half
+ * (`buildUrl`) was widened to carry `?event=` for the storylines stage while
+ * the read half still honoured `event` only at risk-knowledge, so a shared
+ * storyline link was parsed and then thrown away. The test for "survives a
+ * reload" passed because it exercised `buildUrl` alone — half a round-trip
+ * tested is a round-trip untested.
+ */
+export function parseUrlState(
+  sp: { get(k: string): string | null; has(k: string): boolean },
+): Partial<PipelineState> {
+  const hazard = sp.get('hazard') as DisasterType | null;
+  const rawStage = sp.get('stage');
+  const stage = (rawStage && STAGE_ALIASES[rawStage]) || (rawStage as PipelineStage | null);
+  const month = sp.get('month');      // YYYY-MM
+  const date = sp.get('date');        // YYYY-MM-DD
+  const event = sp.get('event');      // EM-DAT Dis No, or a storyline event_id
+  const window = sp.get('window');    // D1 | D2-3 | D4-5 | D6-7 | D8-10
+  const boundary = sp.get('boundary'); // GID_1, or an admin-1 name
+  const searchParams = sp;
+
+  const updates: Partial<PipelineState> = {};
+    if (hazard === 'drought' || hazard === 'flood') {
+      updates.hazard = hazard;
+    }
+    if (stage && VALID_STAGES.includes(stage)) {
+      updates.stage = stage;
+    }
+    // Restore selectedMonth from either ?month= or ?date=
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      updates.selectedMonth = date;
+    } else if (month && /^\d{4}-\d{2}$/.test(month)) {
+      updates.selectedMonth = month;
+    }
+    // Honoured at the two stages where an event is CHOSEN: risk-knowledge
+    // (an EM-DAT Dis No) and storylines (a storyline event_id). Not at
+    // risk-monitoring, where the key is derived from the date — reading it
+    // there would let a stale URL pin an event the date does not imply.
+    //
+    // This must stay in step with `buildUrl`. They were out of step once, and
+    // the symptom was that every shared storyline link opened the stage with
+    // no event selected and no panel at all.
+    const eventStage = (stage ?? defaultState.stage);
+    if (event && (eventStage === 'risk-knowledge' || eventStage === 'storylines')) {
+      updates.selectedEventKey = event;
+    } else if (!event) {
+      updates.selectedEventKey = null;
+    }
+    // Validated against the list, not a pattern: "D3-4" looks plausible and
+    // does not exist, and the API rejects it. An invalid value is ignored so
+    // the deep link still opens, on the default window.
+    if (window && (CRMA_MR_WINDOWS as readonly string[]).includes(window)) {
+      updates.selectedWindow = window as CrmaMrWindow;
+    }
+    // Accepted in two forms: the canonical GID_1 (`KEN.30_1`) and a plain
+    // admin-1 name (`Nairobi`), because a URL people type or paste from a
+    // report will carry the name. A name is stored as-is here and rewritten to
+    // its GID_1 by DisasterMap once the regions load, so the address
+    // self-corrects rather than silently selecting nothing.
+    if (boundary) {
+      updates.selectedBoundary = boundary;
+    } else if (sp.has('boundary')) {
+      updates.selectedBoundary = null;
+    }
+
+  return updates;
+}
+
 /** Exported for test: the write half of the URL round-trip. A selected
  *  storyline must survive a reload, which means `event` has to be written for
  *  the storylines stage and read back as a valid stage. */
@@ -166,51 +236,7 @@ export function PipelineProvider({
   // Sync FROM URL
   useEffect(() => {
     if (!syncUrl) return;
-    const hazard = searchParams.get('hazard') as DisasterType | null;
-    const rawStage = searchParams.get('stage');
-    const stage = (rawStage && STAGE_ALIASES[rawStage]) || (rawStage as PipelineStage | null);
-    const month = searchParams.get('month');   // YYYY-MM
-    const date = searchParams.get('date');     // YYYY-MM-DD
-    const event = searchParams.get('event');   // EM-DAT Dis No like "1990-9289-SDN"
-    const window = searchParams.get('window'); // D1 | D2-3 | D4-5 | D6-7 | D8-10
-    const boundary = searchParams.get('boundary'); // GID_1, or an admin-1 name
-
-    const updates: Partial<PipelineState> = {};
-    if (hazard === 'drought' || hazard === 'flood') {
-      updates.hazard = hazard;
-    }
-    if (stage && VALID_STAGES.includes(stage)) {
-      updates.stage = stage;
-    }
-    // Restore selectedMonth from either ?month= or ?date=
-    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      updates.selectedMonth = date;
-    } else if (month && /^\d{4}-\d{2}$/.test(month)) {
-      updates.selectedMonth = month;
-    }
-    // Event key only honored at risk-knowledge.
-    if (event && (stage ?? defaultState.stage) === 'risk-knowledge') {
-      updates.selectedEventKey = event;
-    } else if (!event) {
-      updates.selectedEventKey = null;
-    }
-    // Validated against the list, not a pattern: "D3-4" looks plausible and
-    // does not exist, and the API rejects it. An invalid value is ignored so
-    // the deep link still opens, on the default window.
-    if (window && (CRMA_MR_WINDOWS as readonly string[]).includes(window)) {
-      updates.selectedWindow = window as CrmaMrWindow;
-    }
-    // Accepted in two forms: the canonical GID_1 (`KEN.30_1`) and a plain
-    // admin-1 name (`Nairobi`), because a URL people type or paste from a
-    // report will carry the name. A name is stored as-is here and rewritten to
-    // its GID_1 by DisasterMap once the regions load, so the address
-    // self-corrects rather than silently selecting nothing.
-    if (boundary) {
-      updates.selectedBoundary = boundary;
-    } else if (searchParams.has('boundary')) {
-      updates.selectedBoundary = null;
-    }
-
+    const updates = parseUrlState(searchParams);
     if (Object.keys(updates).length > 0) {
       dispatch({ type: 'syncFromUrl', payload: updates });
     }

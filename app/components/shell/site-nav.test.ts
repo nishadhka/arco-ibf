@@ -59,9 +59,14 @@ describe('nav targets round-trip through the URL', () => {
 
   it('offers four leaf destinations, not six: hazard is a toggle not a submenu', () => {
     const nav = siteNav('flood');
-    const leaves: { label: string }[] = nav.flatMap((e) =>
-      e.children ? e.children : e.href ? [e] : [],
-    );
+    // Built with a loop rather than flatMap: the callback returns
+    // `NavLeaf[] | NavEntry[]`, and which of the two TypeScript picks for the
+    // element type is not stable across edits to either interface.
+    const leaves: { label: string }[] = [];
+    for (const e of nav) {
+      if (e.children) leaves.push(...e.children);
+      else if (e.href) leaves.push(e);
+    }
     // Home, Disaster events, Storylines, Scenarios, Monitor.
     expect(leaves).toHaveLength(5);
     // Nothing in the nav names a hazard.

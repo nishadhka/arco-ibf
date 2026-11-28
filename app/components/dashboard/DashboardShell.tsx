@@ -7,7 +7,7 @@ import { PipelineProvider, usePipelineStore } from 'app/store/providers/pipeline
 import { getCalendarConfig } from 'app/types/pipeline';
 import { isMrInit } from 'app/lib/crma-mr-range';
 import { TopBar } from 'app/components/shell/TopBar';
-import { STAGE_GROUP, STAGE_LABEL } from 'app/components/shell/site-nav';
+import { STAGE_GROUP, STAGE_LABEL, stageHeading } from 'app/components/shell/site-nav';
 import { WindowChips } from './WindowChips';
 import { WindowMapRow } from './WindowMapRow';
 import { DisasterCalendar } from './DisasterCalendar';
@@ -315,7 +315,7 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
       <header className='dash-head'>
         <div className='dash-head__text'>
           <p className='ds-eyebrow'>{STAGE_GROUP[stage]}</p>
-          <h1 className='dash-head__title'>{STAGE_LABEL[stage]}</h1>
+          <h1 className='dash-head__title'>{stageHeading(stage)}</h1>
           <StagePanels />
         </div>
         <div className='dash-head__controls'>
@@ -330,10 +330,28 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
         </div>
       </header>
 
-      {/* Operational console: calendar + map in ONE card. The bar that used to
-          head it repeated the hazard and the stage — both of which the header
-          above now states once — and titled the card "Calendar & map", which
-          was wrong at any stage without a calendar. */}
+      {/* Storylines: event navigation as ONE horizontal section — list and
+          timeline side by side, half each — with the selected event's
+          storyline full-width immediately below it.
+          Not the quad console. The list was alone in a four-pane grid and the
+          timeline sat in a separate row below it, so the two halves of "which
+          event" were a screen apart and the storyline was below the fold.
+          Both halves set the same `?event=`, so either selects and both show
+          the selection; the storyline reads the store. */}
+      {isSL ? (
+        <>
+          <section className='sl-nav' aria-label='Event navigation'>
+            <StorylineList />
+            <StorylineTimeline />
+          </section>
+          {/* Renders null until an event is picked. */}
+          <StorylineEventPanel />
+        </>
+      ) : (
+      /* Operational console: calendar + map in ONE card. The bar that used to
+         head it repeated the hazard and the stage — both of which the header
+         above now states once — and titled the card "Calendar & map", which
+         was wrong at any stage without a calendar. */
       <section className='ds-card dash-console' aria-label={`${STAGE_LABEL[stage]} console`}>
         {/* Four panes in reading order, one row on wide screens (stacked in
             task order on phones; see _ui-palette.scss "quad"):
@@ -341,68 +359,50 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
               picked disaster's regions on the map | its storyline.
             Monitoring: the date's event detail | calendar | map with its lead
               times | the outlook for the clicked region. */}
-        {/* Storylines render no quad console at all — the timeline and
-            event panel below are the whole stage. */}
-        <div className={`dash-console__body dash-console__body--quad${
-          isRK ? ' dash-console__body--rk' : ''}${isSL ? ' dash-console__body--sl' : ''}`}>
+        <div className={`dash-console__body dash-console__body--quad${isRK ? ' dash-console__body--rk' : ''}`}>
           <div className='dash-console__pane dash-console__pane--event'>
-            {isRK ? <EventListPanel /> : isSL ? <StorylineList /> : <MarkdownPanel />}
+            {isRK ? <EventListPanel /> : <MarkdownPanel />}
           </div>
-          {/* The calendar and map panes are NOT RENDERED at storylines, rather
-              than rendered empty.
-              No calendar, because a date grid is the wrong index for a thing
-              addressed by event: it asks the reader to work out which cell
-              holds the event they want before they can open it. The list in
-              the pane above names all eleven of the chosen hazard, and the
-              timeline below carries the time structure — period, focus, inits,
-              dekads — which is where that belongs.
-              They used to render as empty divs, which left the list in one
-              half of a two-column grid with the other half blank — and the
-              list has three columns to fit. An empty grid cell still takes its
-              track; `:empty` only ever hid the detail pane. */}
-          {!isSL && (
-            <>
-              <div className='dash-console__pane dash-console__pane--cal'>
-                <DisasterCalendar
-                  mode={calendarConfig.mode}
-                  startYear={calendarConfig.startYear}
-                  endYear={calendarConfig.endYear}
-                />
-              </div>
-              <div className='dash-console__pane dash-console__pane--map'>
-                {/* The map and its lead row as one block in the map column. */}
-                <div className='dash-console__stick'>
-                  {isRK ? (
-                    <RkMap startYear={calendarConfig.startYear} endYear={calendarConfig.endYear} />
-                  ) : (
-                    <>
-                      {/* Flood monitoring on a medium-range date: the five lead
-                          windows as small maps (renders null otherwise). */}
-                      <WindowMapRow />
-                      <DisasterMap />
-                    </>
-                  )}
-                </div>
-              </div>
+          <div className='dash-console__pane dash-console__pane--cal'>
+            <DisasterCalendar
+              mode={calendarConfig.mode}
+              startYear={calendarConfig.startYear}
+              endYear={calendarConfig.endYear}
+            />
+          </div>
+          <div className='dash-console__pane dash-console__pane--map'>
+            {/* The map and its lead row as one block in the map column. */}
+            <div className='dash-console__stick'>
               {isRK ? (
-                <div className='dash-console__pane dash-console__pane--detail' role='region' aria-label='Event storyline'>
-                  <MarkdownPanel />
-                </div>
+                <RkMap startYear={calendarConfig.startYear} endYear={calendarConfig.endYear} />
               ) : (
-                // Each panel renders null when its hazard/stage does not match; the
-                // pane hides itself when all do (CSS :empty). The diagram stays
-                // expandable to a full-screen copy.
-                <div className='dash-console__pane dash-console__pane--detail dash-console__detail'
-                  role='region' aria-label='Selected region in detail'>
-                  <BoundaryDagPanel expandable />
-                  <BoundaryCrmaMrPanel expandable />
-                  <BoundaryDagPanelDrought expandable />
-                </div>
+                <>
+                  {/* Flood monitoring on a medium-range date: the five lead
+                      windows as small maps (renders null otherwise). */}
+                  <WindowMapRow />
+                  <DisasterMap />
+                </>
               )}
-            </>
+            </div>
+          </div>
+          {isRK ? (
+            <div className='dash-console__pane dash-console__pane--detail' role='region' aria-label='Event storyline'>
+              <MarkdownPanel />
+            </div>
+          ) : (
+            // Each panel renders null when its hazard/stage does not match; the
+            // pane hides itself when all do (CSS :empty). The diagram stays
+            // expandable to a full-screen copy.
+            <div className='dash-console__pane dash-console__pane--detail dash-console__detail'
+              role='region' aria-label='Selected region in detail'>
+              <BoundaryDagPanel expandable />
+              <BoundaryCrmaMrPanel expandable />
+              <BoundaryDagPanelDrought expandable />
+            </div>
           )}
         </div>
       </section>
+      )}
 
       {/* Scenario simulator entry — the former Risk Decisions stage. Knowledge
           of past events leads straight into rehearsing a decision on one, so
@@ -410,20 +410,6 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
           (/scenario, /scenario/[eventId]) is unchanged. */}
       {stage === 'risk-knowledge' && (
         <DecisionScenarios scenarios={scenarios} hazard={hazard} eventKey={selectedEventKey} />
-      )}
-
-      {/* Storylines: the 22 reconstructed events. The timeline is the stage's
-          index — a click selects an event, and the panels below read that. It
-          sits outside the quad console because its x-axis is nine years wide
-          and a quarter-pane would compress 2016-2024 into something unreadable.
-          Self-gating, like the DAG panels. */}
-      {stage === 'storylines' && (
-        <div className='grid-row margin-top-1'>
-          <div className='tablet:grid-col-12'>
-            <StorylineTimeline />
-            <StorylineEventPanel />
-          </div>
-        </div>
       )}
 
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ERA5_BADGE, byCountryThenHazard, fetchStorylineIndex, isNeutralVerdict, verdictRank,
@@ -45,11 +45,29 @@ export function StorylineList() {
     [events, hazard],
   );
 
+  /**
+   * Keep the selected event in view.
+   *
+   * The list scrolls inside its own column now, so a selection made on the
+   * TIMELINE can land on a row the reader cannot see — and then the list and
+   * the storyline disagree about what is selected as far as they can tell.
+   * `block: 'nearest'` scrolls the minimum needed and does nothing when the
+   * row is already visible, so it cannot yank the page on every click.
+   */
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!selectedEventKey) return;
+    const el = listRef.current?.querySelector<HTMLElement>(
+      `[data-event-id="${CSS.escape(selectedEventKey)}"]`,
+    );
+    el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [selectedEventKey]);
+
   if (stage !== 'storylines') return null;
 
   return (
-    <div className='card' style={{ margin: 0 }}>
-      <div className='card__header' style={{ paddingBottom: 2 }}>
+    <div className='card'>
+      <div className='card__header' style={{ paddingBottom: 2, alignItems: 'flex-start' }}>
         <div>
           <p className='eyebrow' style={{ margin: 0 }}>
             Storylines · {shown.length} {hazard} of {events.length}
@@ -62,7 +80,7 @@ export function StorylineList() {
           A class rather than an inline style because the narrow-pane fallback
           to one column is a media query, and those cannot be inlined — see
           `.story-list` in _ui-dashboard.scss. */}
-      <ul className='story-list'>
+      <ul className='story-list' ref={listRef}>
         {shown.map((e) => {
           const sel = selectedEventKey === e.event_id;
           const neutral = isNeutralVerdict(e.verdict);
@@ -72,6 +90,7 @@ export function StorylineList() {
               <button type='button'
                 onClick={() => setSelectedEventKey(e.event_id)}
                 aria-pressed={sel}
+                data-event-id={e.event_id}
                 style={{
                   display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer',
                   padding: '3px 6px', borderRadius: 4,

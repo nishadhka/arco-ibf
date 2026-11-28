@@ -46,9 +46,16 @@ const DROUGHT_RAMP = ['#fee6ce', '#fdae6b', '#e6701f', '#bf4f04', '#7f2704'];
 const NEUTRAL = '#9ca3af';
 
 const ROW_H = 13;
-const PAD_L = 92;
+// 92px when every row carried an ISO label AND a "flood"/"drought" caption in
+// a second gutter. The caption is gone (the heading names the hazard once), so
+// the gutter only has to hold a three-letter ISO — and the timeline now sits
+// in a half-width column, where 50px of dead space is a tenth of the axis.
+const PAD_L = 42;
 const PAD_R = 14;
 const PAD_T = 26;
+// Below this the year labels collide and the bars are unreadable, so the chart
+// keeps its width and the container scrolls instead of clipping it.
+const MIN_W = 420;
 
 function colourOf(e: StorylineIndexEntry): string {
   if (isNeutralVerdict(e.verdict)) return NEUTRAL;
@@ -99,7 +106,7 @@ export function StorylineTimeline() {
         // producer adds an event, and a reader comparing two visits needs the
         // same ruler. 2016-01 .. 2024-12 covers the corpus with room.
         .domain([new Date('2016-01-01'), new Date('2024-12-31')])
-        .range([PAD_L, Math.max(PAD_L + 120, width - PAD_R)]),
+        .range([PAD_L, Math.max(MIN_W, width) - PAD_R]),
     [width],
   );
 
@@ -107,6 +114,9 @@ export function StorylineTimeline() {
   const rowY = (e: StorylineIndexEntry) => PAD_T + isos.indexOf(e.iso) * ROW_H;
 
   const height = PAD_T + isos.length * ROW_H + 24;
+  // The svg is as wide as the scale's range, never narrower — a narrower svg
+  // than range clips the right-hand years instead of scrolling to them.
+  const svgW = Math.max(MIN_W, width);
   const d = (s: string) => x(new Date(s));
 
   if (stage !== 'storylines') return null;
@@ -119,20 +129,23 @@ export function StorylineTimeline() {
             Storylines · {shown.length} {hazard} events of {events.length}
           </p>
           <h3>Event timeline — {hazard}</h3>
-          <p className='text-base-dark' style={{ fontSize: '0.78rem', margin: '0.25rem 0 0' }}>
-            Thin bar: the event period. Thick bar: the focus — the wettest 15-day
-            spell for a flood, the failed season for a drought. Ticks: forecast
-            issue dates. Faint ticks on droughts: dekads. Colour is the{' '}
-            <strong>epistemic verdict</strong>, not severity; grey means the
-            producer judged that no verdict is warranted. The hazard toggle
-            above picks which eleven are drawn.
+          {/* Compressed to two lines: in a half-width column the old
+              five-line paragraph was taller than the chart it explained. The
+              detail it carried is in the per-event tooltip. */}
+          <p className='text-base-dark' style={{ fontSize: '0.74rem', margin: '0.2rem 0 0' }}>
+            Thin bar: event period · thick bar: focus · ticks: forecast issue
+            dates, faint ticks: dekads. Colour is the{' '}
+            <strong>epistemic verdict</strong>, not severity; grey means none
+            was warranted.
           </p>
         </div>
         {err && <span className='usa-tag usa-tag--error'>index unavailable</span>}
       </div>
 
-      <div style={{ position: 'relative' }}>
-        <svg width={width} height={height} role='img'
+      {/* overflowX, so a narrow column scrolls the chart rather than cutting
+          the last years off it. */}
+      <div style={{ position: 'relative', overflowX: 'auto' }}>
+        <svg width={svgW} height={height} role='img'
           aria-label={`Timeline of ${shown.length} ${hazard} storyline events by country`}>
           {/* year gridlines */}
           {d3.utcYear.range(new Date('2016-01-01'), new Date('2025-01-01')).map((t) => (

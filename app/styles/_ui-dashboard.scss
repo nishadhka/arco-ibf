@@ -437,28 +437,84 @@
 // two columns out of the pane. One column where three 230px tracks will not
 // fit — the pane is half the console on a wide screen, so this fires on the
 // pane's width as much as on the phone.
+// Eleven events of one hazard. Three columns at the width of half a wide
+// console, which is four rows and no scroll.
+//
+// `auto-fill` + `minmax`, not three fixed tracks with media queries: the list
+// now lives in a 50% column, so what matters is the width of its CONTAINER,
+// not of the viewport, and a media query cannot see that. It resolves to 3
+// columns above ~600px, 2 above ~400, 1 below.
 .story-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
   gap: 2px var(--ds-2);
   list-style: none;
   margin: 0;
-  padding: var(--ds-1) var(--ds-2) var(--ds-2);
+  padding: var(--ds-1) 0 0;
+  // Scrolls in place rather than growing the page: the column has to stay
+  // level with the timeline beside it.
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
 
   > li { min-width: 0; }
+}
 
-  @media (max-width: 860px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (max-width: 560px) {
-    grid-template-columns: minmax(0, 1fr);
+// ── Storylines: event navigation as one horizontal section ─────────────────
+// List | timeline, half each, equal height. They are the two halves of one
+// question ("which event"), and they were a screen apart: the list alone in a
+// four-pane console, the timeline in its own row below, the storyline below
+// that and off the fold.
+//
+// Stacked below 1024px — list first, because it is the one you can read
+// without a pointer.
+.sl-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--ds-3);
+  margin-bottom: var(--ds-3);
+
+  @media (max-width: 1023px) { grid-template-columns: minmax(0, 1fr); }
+
+  > .card {
+    margin: 0;
+    min-width: 0;          // or a wide child stretches its own track
+    display: flex;
+    flex-direction: column;
+    padding: var(--ds-3);
+    // Neutral surface, same as every other card. No hazard tint.
+    background: var(--ds-surface, #fff);
   }
 }
 
-// Storylines: ONE pane, so one column. The quad grid goes to two columns at
-// 1200px; with the calendar and map panes unrendered that left the event list
-// in one half and nothing in the other, and the list needs the width for its
-// three columns.
-.dash-console__body--sl {
-  @media (min-width: 1200px) { grid-template-columns: minmax(0, 1fr); }
+// The selected event's storyline: full width, immediately under the two-column
+// navigation. Neutral throughout — the colour that stays is in the charts,
+// maps, legends and probabilities, which encode something.
+.sl-story {
+  margin: 0;
+  padding: var(--ds-3);
+  background: var(--ds-surface, #fff);
+}
+// A hairline instead of a solid title bar.
+.sl-story__head {
+  align-items: flex-start;
+  gap: var(--ds-2) var(--ds-4);
+  flex-wrap: wrap;
+  padding-bottom: var(--ds-2);
+  border-bottom: 1px solid var(--ds-border);
+  margin-bottom: var(--ds-2);
+}
+// Hazard, as a label rather than as the colour of the card.
+.sl-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  background: var(--ds-surface-2);
+  color: var(--ds-text-2);
+  font-size: var(--ds-fs-xs);
+  font-weight: var(--ds-fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: capitalize;
 }

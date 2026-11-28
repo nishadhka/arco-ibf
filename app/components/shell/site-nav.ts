@@ -26,6 +26,23 @@ export const STAGE_LABEL: Record<PipelineStage, string> = {
   'risk-monitoring': 'Monitor',
 };
 
+/**
+ * The page heading, where it differs from the nav label.
+ *
+ * A nav item has to be short enough to sit in a bar; a page heading should say
+ * what the page is. "Storylines" alone is ambiguous on this site — the curated
+ * EM-DAT narratives at risk-knowledge are also called storylines — and the
+ * heading is where there is room to disambiguate. Falls back to `STAGE_LABEL`,
+ * so a stage not listed here cannot end up headingless.
+ */
+const STAGE_HEADING: Partial<Record<PipelineStage, string>> = {
+  storylines: 'Event-Based Climate Storylines',
+};
+
+export function stageHeading(stage: PipelineStage): string {
+  return STAGE_HEADING[stage] ?? STAGE_LABEL[stage];
+}
+
 /** The group a stage sits under, shown above the title as an eyebrow. */
 export const STAGE_GROUP: Record<PipelineStage, string> = {
   'risk-knowledge': 'Risk Knowledge',

@@ -54,12 +54,33 @@ const KIND_LABEL: Record<EvidenceKind, string> = {
 // then what was observed on the ground.
 const KIND_ORDER: EvidenceKind[] = ['forecast', 'observed_atmosphere', 'mixed', 'observation'];
 
-const VERDICT_HEADER = ['#f3f4f6', '#deebf7', '#9ecae1', '#4292c6', '#1f6fb4'];
+// The verdict's rank, as a 10px swatch beside the words.
+//
+// This used to flood the whole card header as a solid bar. Two problems with
+// that, and the second is the one that mattered: it is decoration — the
+// verdict is already stated in words a line below, so the bar carried no
+// information the reader did not have — and on a flood event the blue bar read
+// as "this card is the flood colour", which is a hazard claim the colour was
+// never making. Charts, maps, legends and probabilities keep their colour;
+// a title bar is not one of those.
+const VERDICT_SWATCH = ['#f3f4f6', '#deebf7', '#9ecae1', '#4292c6', '#1f6fb4'];
 
-function verdictHeaderColour(verdict: string): string {
-  if (isNeutralVerdict(verdict)) return '#f3f4f6';
+function verdictSwatch(verdict: string): string {
+  if (isNeutralVerdict(verdict)) return '#9ca3af';
   const r = verdictRank(verdict);
-  return r === null ? '#f3f4f6' : VERDICT_HEADER[r - 1];
+  return r === null ? '#9ca3af' : VERDICT_SWATCH[r - 1];
+}
+
+/** "2023-10-01" + "2023-12-31" → "Oct–Dec 2023"; same month → "Oct 2023". */
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+             'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function spanLabel(from?: string, to?: string): string {
+  if (!from) return '';
+  const fy = from.slice(0, 4), fm = MON[+from.slice(5, 7) - 1];
+  if (!to) return `${fm} ${fy}`;
+  const ty = to.slice(0, 4), tm = MON[+to.slice(5, 7) - 1];
+  if (fy === ty) return fm === tm ? `${fm} ${fy}` : `${fm}–${tm} ${fy}`;
+  return `${fm} ${fy} – ${tm} ${ty}`;
 }
 
 export function StorylineEventPanel() {
@@ -125,19 +146,40 @@ export function StorylineEventPanel() {
 
   if (!on) return null;
 
-  const hdr = entry ? verdictHeaderColour(entry.verdict) : '#f3f4f6';
+  const when = entry
+    ? spanLabel(entry.dates.period?.start, entry.dates.period?.end)
+    : '';
 
   return (
-    <div className='card'>
-      <div className='card__header' style={{ background: hdr, borderRadius: '6px 6px 0 0' }}>
-        <div>
-          <p className='eyebrow'>Storyline · {selectedEventKey}</p>
-          <h3 style={{ margin: 0 }}>{entry?.label ?? selectedEventKey}</h3>
+    <div className='card sl-story'>
+      {/* Neutral surface and a hairline rule, not a coloured bar. */}
+      <div className='card__header sl-story__head'>
+        <div style={{ minWidth: 0 }}>
+          {/* Hazard as a small badge rather than as the colour of the card —
+              it is an identity, and a label says it without claiming the
+              surface. The event id stays, small and mono: it is the `?event=`
+              key, so it is what someone pastes into a link or an issue. */}
+          <p className='eyebrow' style={{ margin: 0, display: 'flex', gap: 6,
+            alignItems: 'center', flexWrap: 'wrap' }}>
+            {entry && <span className='sl-badge'>{entry.hazard}</span>}
+            {when && <span>{when}</span>}
+            <code style={{ fontSize: '0.68rem', textTransform: 'none', letterSpacing: 0 }}>
+              {selectedEventKey}
+            </code>
+          </p>
+          <h3 style={{ margin: '0.15rem 0 0', fontSize: '1.05rem', fontWeight: 600 }}>
+            {entry?.label ?? selectedEventKey}
+          </h3>
           {entry && (
             <>
               {/* The verdict leads. It is the headline claim, and a probability
-                  read without it is a number without a warrant. */}
-              <p style={{ margin: '0.2rem 0 0', fontSize: '0.86rem', color: '#111827' }}>
+                  read without it is a number without a warrant. The swatch
+                  repeats the timeline's ramp step so the two agree; the words
+                  carry it, so the colour is never alone. */}
+              <p style={{ margin: '0.25rem 0 0', fontSize: '0.86rem', color: '#111827',
+                display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span aria-hidden='true' style={{ width: 10, height: 10, borderRadius: 2,
+                  background: verdictSwatch(entry.verdict), border: '1px solid #d4d4d8' }} />
                 <strong>Verdict: {entry.verdict}</strong>
               </p>
               <p style={{ margin: '0.1rem 0 0', fontSize: '0.78rem', color: '#374151' }}>

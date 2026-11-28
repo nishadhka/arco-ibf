@@ -372,8 +372,17 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
                   <DisasterMap />
                 </>
               ) : null}
-              {/* isSL: the basin map belongs to the event panel, driven by
-                  schema.map for the selected window. Prompt C. */}
+              {/* The storylines map is per-BASIN and per-window, so it lives
+                  in the event panel beside the graph rather than here: it only
+                  means anything once an event and a window are chosen. An
+                  empty pane reads as broken, so say what is missing. */}
+              {isSL && (
+                <p style={{ fontSize: '0.74rem', color: '#6b7280', padding: '10px 4px' }}>
+                  {selectedEventKey
+                    ? 'The basin map for this event is below, beside its evidence graph — it is keyed on the selected lead window.'
+                    : 'Pick an event on the timeline below. Its basin map and evidence graph open there.'}
+                </p>
+              )}
             </div>
           </div>
           {isRK ? (

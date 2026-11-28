@@ -51,8 +51,18 @@ export function getCalendarConfig(stage: PipelineStage, hazard: DisasterType): C
       // The corpus runs 2016-01 to 2024-10, so the range starts at 2016 — an
       // earlier version said 2019 and would have clipped rwa-drought-2016 and
       // the two other 2016 events entirely.
-      return hazard === 'flood'
-        ? { mode: 'daily', startYear: 2016, endYear: 2024 }
-        : { mode: 'monthly', startYear: 2016, endYear: 2024 };
+      // MONTHLY for both hazards, and the reason is the data rather than the
+      // design. The storylines stage reads the monthly EM-DAT record; there is
+      // no per-day dataset behind it. An earlier version set flood to daily so
+      // a 15-day spell could be marked precisely, which asked the calendar to
+      // show a granularity nothing populates — the same mistake as claiming a
+      // dekadal drought axis before the producer emitted one, in the opposite
+      // direction.
+      //
+      // The spell is not lost: the timeline draws the focus bar at DAY
+      // resolution, which is where a 15-day window belongs, and the event
+      // panel carries the dekads. Here the focus marks the month or two it
+      // falls in, against the surrounding record.
+      return { mode: 'monthly', startYear: 2016, endYear: 2024 };
   }
 }

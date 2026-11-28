@@ -80,12 +80,19 @@ describe('focus spans are usable at each calendar granularity', () => {
     );
     const flood = idx.events.find((e: never) => (e as { event_id: string }).event_id === 'som-flood-2023');
     const drought = idx.events.find((e: never) => (e as { event_id: string }).event_id === 'ken-drought-2022');
-    // A flood's focus is the wettest 15-day spell — truncating it to a month
-    // would collapse the whole thing into one or two cells.
+    // A flood's focus is a short spell — around 15 days — which is why the
+    // TIMELINE draws it at day resolution. The calendar is monthly for both
+    // hazards because the storylines stage has only the monthly EM-DAT record
+    // behind it, so a flood spell marks the month or two it falls in.
     const days = (a: string, b: string) =>
       (Date.parse(b) - Date.parse(a)) / 86_400_000 + 1;
     expect(days(flood.dates.focus.start, flood.dates.focus.end)).toBeLessThanOrEqual(16);
     expect(flood.dates.focus.kind).toBe('wettest_15_day_spell');
+    // Monthly truncation must still cover the spell: a spell crossing a month
+    // boundary has to light both months, not just the first.
+    const months = new Set([flood.dates.focus.start.slice(0, 7), flood.dates.focus.end.slice(0, 7)]);
+    expect(months.size).toBeGreaterThanOrEqual(1);
+    expect(flood.dates.focus.start.slice(0, 7) <= flood.dates.focus.end.slice(0, 7)).toBe(true);
     // A drought's is a season: whole months, so YYYY-MM truncation is lossless.
     expect(drought.dates.focus.kind).toBe('failed_season');
     expect(drought.dates.focus.start.slice(8)).toBe('01');

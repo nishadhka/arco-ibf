@@ -180,6 +180,10 @@ export function DisasterCalendar({
 
   const isRK = stage === 'risk-knowledge';
   const isRM = stage === 'risk-monitoring';
+  // Storylines reads the same monthly EM-DAT record as risk-knowledge. Without
+  // this the stage rendered an empty grid: the fetch below was gated on isRK
+  // alone, so a third stage fell through to no fetch at all.
+  const isSL = stage === 'storylines';
 
   // Stale-closure guard: the data-fetch useEffect's `.then(...)` callback
   // checks `!selectedMonth` to decide whether to auto-select the first
@@ -285,8 +289,11 @@ export function DisasterCalendar({
     let cancelled = false;
     setLoading(true);
 
-    if (isRK) {
-      // RK: fetch EM-DAT data from API
+    if (isRK || isSL) {
+      // RK and storylines: the monthly EM-DAT record. At storylines it is the
+      // context the focus span is marked against — the question "how does this
+      // event sit against the rest of the record" only reads if the rest is
+      // drawn.
       fetchEmdatMonthlyRisk(hazard)
         .then((payload) => {
           if (!cancelled) {

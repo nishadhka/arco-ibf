@@ -20,6 +20,22 @@ import type { StorylineDagResponse, StorylineIndexEntry } from 'app/types/storyl
  * at its true width.
  */
 
+
+/** `mr_D2-3` → [2, 3]; `mr_D1` → [1, 1]. The lead lives in the window name. */
+function leadDays(win: string): [number, number] | null {
+  const m = /^mr_D(\d+)(?:-(\d+))?$/.exec(win);
+  if (!m) return null;
+  const a = Number(m[1]);
+  return [a, m[2] ? Number(m[2]) : a];
+}
+
+/** init + n days, as YYYY-MM-DD, in UTC so there is no timezone drift. */
+function plusDays(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
 const BAND = '#fef3c7';
 
 export function StorylineDekadCalendar({
@@ -58,7 +74,29 @@ export function StorylineDekadCalendar({
     return out;
   }, [dekads]);
 
-  if (dekads.length === 0) return null;
+  /** The mr_* leads, with the valid dates their leads resolve to. */
+  const leads = useMemo(() => {
+    const out: { win: string; from: string; to: string }[] = [];
+    for (const w of dag.windows) {
+      const ld = leadDays(w);
+      if (!ld) continue;
+      const init = at(w, 'init');
+      if (typeof init !== 'string') continue;
+      out.push({ win: w, from: plusDays(init, ld[0]), to: plusDays(init, ld[1]) });
+    }
+    return out.sort((a, b) => a.from.localeCompare(b.from));
+  }, [dag]);
+
+  const leadInit = useMemo(() => {
+    const inits = new Set(
+      dag.windows.filter(leadDays).map((w) => at(w, 'init')).filter((v) => typeof v === 'string'),
+    );
+    // One init is the normal case and the point worth stating; more than one
+    // would mean the producer had started emitting a sequence.
+    return inits.size === 1 ? (Array.from(inits)[0] as string) : null;
+  }, [dag]);
+
+  if (dekads.length === 0 && leads.length === 0) return null;
 
   const focus = entry?.dates.focus;
   const inFocus = (d: string) => {
@@ -69,6 +107,7 @@ export function StorylineDekadCalendar({
 
   return (
     <div style={{ padding: '2px 10px 8px' }}>
+      {dekads.length > 0 && (<>
       <p className='eyebrow' style={{ margin: '0 0 3px' }}>
         Analysed dekads · {dekads.length}
         {entry && <> · period {entry.dates.period.start} → {entry.dates.period.end}</>}
@@ -119,6 +158,50 @@ export function StorylineDekadCalendar({
           );
         })}
       </div>
+
+      </>)}
+
+      {/* The five medium-range leads, as a LEAD axis off one init.
+          This is the piece that was illegible: the dekads above are dates,
+          while mr_D1..mr_D8-10 are leads from a single run, so showing them in
+          the same row would imply five inits. Each is labelled with the valid
+          date its lead resolves to, which is what makes "five-day init" mean
+          something concrete — one run on the init date, reaching D1 to D8-10. */}
+      {isFlood && leads.length > 0 && (
+        <div style={{ marginTop: 8 }}>
+          <p className='eyebrow' style={{ margin: '0 0 3px' }}>
+            Medium-range leads{leadInit ? <> · one init, {leadInit}</> : null}
+          </p>
+          <div style={{ display: 'flex', gap: 2 }}>
+            {leads.map(({ win: win2, from, to }) => {
+              const active = win2 === win;
+              return (
+                <button key={win2} type="button" onClick={() => onPick(win2)}
+                  title={`${win2} — valid ${from}${to !== from ? ` to ${to}` : ''}`}
+                  style={{
+                    flex: 1, minWidth: 0, padding: '4px 2px', cursor: 'pointer',
+                    background: '#fff',
+                    border: active ? '2px solid #111827' : '1px solid #d4d4d8',
+                    borderRadius: 4, fontFamily: 'inherit', lineHeight: 1.3,
+                  }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#1d4ed8' }}>
+                    {win2.replace("mr_", "")}
+                  </div>
+                  <div style={{ fontSize: '0.54rem', color: '#6b7280' }}>
+                    {from.slice(5)}{to !== from ? `–${to.slice(5)}` : ''}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <p style={{ margin: '3px 0 0', fontSize: '0.62rem', color: '#6b7280' }}>
+            All five leads come from the <strong>same</strong> run. Extending this
+            to a daily sequence of inits — to watch the forecast converge or
+            diverge as the event approached — needs the producer to emit one
+            window per init; it is not a view that can be assembled here.
+          </p>
+        </div>
+      )}
 
       {/* A flood's named inits, on the same axis. Five dates, not fifteen: the
           medium-range windows all hang off `mr`, so there is no daily series to

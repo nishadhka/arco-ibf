@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import React, { useEffect, useMemo, useState } from 'react';
 
-import { CrmaMrDag } from 'app/components/mdx/CrmaMrDag';
 import { DagModal } from './DagModal';
+import { StorylineDag } from './StorylineDag';
 import {
   ERA5_BADGE,
   fetchStorylineDag,
@@ -14,7 +14,6 @@ import {
   isNeutralVerdict,
   verdictRank,
 } from 'app/lib/storylines';
-import { evidenceKindOf } from 'app/types/storylines';
 import type {
   EvidenceKind,
   StorylineDagResponse,
@@ -65,6 +64,7 @@ export function StorylineEventPanel() {
   const [dag, setDag] = useState<StorylineDagResponse | null>(null);
   const [md, setMd] = useState<string>('');
   const [win, setWin] = useState<string | null>(null);
+  const [basin, setBasin] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -78,6 +78,7 @@ export function StorylineEventPanel() {
     setDag(null);
     setMd('');
     setWin(null);
+    setBasin(null);
     Promise.all([
       fetchStorylineIndex(),
       fetchStorylineDag(selectedEventKey),
@@ -89,6 +90,7 @@ export function StorylineEventPanel() {
         setDag(d);
         setMd(n.markdown);
         setWin(d.windows[0] ?? null);
+        setBasin(Object.keys(d.basins)[0] ?? null);
       })
       .catch((e) => !dead && setErr(String(e)));
     return () => {
@@ -191,23 +193,33 @@ export function StorylineEventPanel() {
           The per-node value bodies for the storyline-only keys (enso, iod,
           regime, river_flow, …) are still to come; until then those boxes show
           their unit. */}
-      {dag && win && (
+      {dag && win && basin && (
         <>
+          {/* Basins, when the event has more than one. Showing only the first
+              was a shortcut; an event spans 2-5 basins and which one you are
+              looking at changes every number in the graph. */}
+          {Object.keys(dag.basins).length > 1 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap',
+              padding: '2px 10px 6px' }}>
+              <span style={{ fontSize: '0.64rem', textTransform: 'uppercase',
+                letterSpacing: '0.08em', color: '#6b7280', minWidth: 148 }}>
+                Basin ({Object.keys(dag.basins).length})
+              </span>
+              {Object.keys(dag.basins).map((b) => (
+                <button key={b} type='button' onClick={() => setBasin(b)}
+                  className={`chip ${basin === b ? 'chip--active' : ''}`}
+                  title={b}>{b.replace(/^hybas_/, '')}</button>
+              ))}
+            </div>
+          )}
           <div style={{ padding: '0 6px' }}>
-            <CrmaMrDag
-              schema={dag.schema as never}
-              basin={(Object.values(dag.basins)[0] ?? { static: {}, windows: {} }) as never}
-              window={win}
-              basinId={Object.keys(dag.basins)[0] ?? ''}
-              init={dag.dates?.focus?.start ?? dag.event_id}
-              season={dag.hazard as never}
-            />
+            <StorylineDag dag={dag} window={win} basinId={basin} />
           </div>
           <p style={{ padding: '0 10px 6px', fontSize: '0.7rem', color: '#374151' }}>
-            Value kind is <code>node_kind[node] ?? window_kind[window]</code>.{' '}
+            Fields come from <code>schema.display</code>; a value&apos;s kind is{' '}
+            <code>field.kind ?? node_kind[node] ?? window_kind[window]</code>.{' '}
             <strong style={{ color: '#0d9488' }}>Observed-atmosphere</strong> values are
-            explanations in hindsight, never forecasts. Null evidence is marginalised —
-            greyed, not zero. Sources are never averaged.
+            explanations in hindsight, never forecasts, and never share a scale with one.
           </p>
         </>
       )}

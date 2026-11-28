@@ -274,7 +274,14 @@ function RkMap({ startYear, endYear }: { startYear: number; endYear: number }) {
 function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
   const { stage, hazard, selectedMonth, selectedEventKey } = usePipelineStore();
   const calendarConfig = getCalendarConfig(stage, hazard);
+  // Three stages, so a three-way choice. `isRK` was a boolean, which meant
+  // every `isRK ? a : b` below silently gave the storylines stage the
+  // risk-monitoring layout — a monitoring calendar and lead-window maps above
+  // a timeline of 2016-2024 events. A boolean cannot express three states, and
+  // the compiler cannot warn about the branch it folds into the default.
   const isRK = stage === 'risk-knowledge';
+  const isSL = stage === 'storylines';
+  const isRM = stage === 'risk-monitoring';
   const hazardName = hazard === 'drought' ? 'Drought' : 'Flood';
   const period = `${calendarConfig.mode === 'daily' ? 'Daily' : 'Monthly'}, ${
     calendarConfig.startYear === calendarConfig.endYear
@@ -321,37 +328,46 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
               picked disaster's regions on the map | its storyline.
             Monitoring: the date's event detail | calendar | map with its lead
               times | the outlook for the clicked region. */}
+        {/* Storylines render no quad console at all — the timeline and
+            event panel below are the whole stage. */}
         <div className={`dash-console__body dash-console__body--quad${isRK ? ' dash-console__body--rk' : ''}`}>
           <div className='dash-console__pane dash-console__pane--event'>
-            {isRK ? <EventListPanel /> : <MarkdownPanel />}
+            {isRK ? <EventListPanel /> : isSL ? null : <MarkdownPanel />}
           </div>
           <div className='dash-console__pane dash-console__pane--cal'>
-            <DisasterCalendar
-              mode={calendarConfig.mode}
-              startYear={calendarConfig.startYear}
-              endYear={calendarConfig.endYear}
-            />
+            {/* Storylines mark events, not dates: the timeline below is the
+                index for that stage, and a second date calendar beside it
+                would offer a granularity the data does not have. */}
+            {isSL ? null : (
+              <DisasterCalendar
+                mode={calendarConfig.mode}
+                startYear={calendarConfig.startYear}
+                endYear={calendarConfig.endYear}
+              />
+            )}
           </div>
           <div className='dash-console__pane dash-console__pane--map'>
             {/* The map and its lead row as one block in the map column. */}
             <div className='dash-console__stick'>
               {isRK ? (
                 <RkMap startYear={calendarConfig.startYear} endYear={calendarConfig.endYear} />
-              ) : (
+              ) : isRM ? (
                 <>
                   {/* Flood monitoring on a medium-range date: the five lead
                       windows as small maps (renders null otherwise). */}
                   <WindowMapRow />
                   <DisasterMap />
                 </>
-              )}
+              ) : null}
+              {/* isSL: the basin map belongs to the event panel, driven by
+                  schema.map for the selected window. Prompt C. */}
             </div>
           </div>
           {isRK ? (
             <div className='dash-console__pane dash-console__pane--detail' role='region' aria-label='Event storyline'>
               <MarkdownPanel />
             </div>
-          ) : (
+          ) : isSL ? null : (
             // Each panel renders null when its hazard/stage does not match; the
             // pane hides itself when all do (CSS :empty). The diagram stays
             // expandable to a full-screen copy.

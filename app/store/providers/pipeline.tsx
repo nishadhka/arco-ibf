@@ -13,12 +13,12 @@ import type { DisasterType } from 'app/types/emdat';
 import type { PipelineStage, PipelineState } from 'app/types/pipeline';
 import { CRMA_MR_WINDOWS, type CrmaMrWindow } from 'app/types/crma-mr';
 
-const VALID_STAGES: PipelineStage[] = ['risk-knowledge', 'risk-monitoring', 'storylines'];
+export const VALID_STAGES: PipelineStage[] = ['risk-knowledge', 'risk-monitoring', 'storylines'];
 
 // Retired stage names still found in shared links → the stage that now holds
 // their content. `risk-decisions` became the scenario entry in risk-knowledge,
 // so an old link opens there instead of silently falling back.
-const STAGE_ALIASES: Record<string, PipelineStage> = { 'risk-decisions': 'risk-knowledge' };
+export const STAGE_ALIASES: Record<string, PipelineStage> = { 'risk-decisions': 'risk-knowledge' };
 
 interface PipelineContextType extends PipelineState {
   setHazard: (hazard: DisasterType) => void;
@@ -98,7 +98,10 @@ function reducer(state: PipelineState, action: Action): PipelineState {
  * Monthly modes use ?month=YYYY-MM, daily modes use ?date=YYYY-MM-DD.
  * For simplicity we include both if present — the one that matches wins on restore.
  */
-function buildUrl(
+/** Exported for test: the write half of the URL round-trip. A selected
+ *  storyline must survive a reload, which means `event` has to be written for
+ *  the storylines stage and read back as a valid stage. */
+export function buildUrl(
   hazard: DisasterType,
   stage: PipelineStage,
   selectedMonth?: string | null,

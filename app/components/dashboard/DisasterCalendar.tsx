@@ -200,7 +200,16 @@ export function DisasterCalendar({
   const { hazard, stage, selectedMonth, selectedWindow, setSelectedEventKey, setSelectedMonth } =
     usePipelineStore();
 
-  const isRK = stage === 'risk-knowledge';
+  /**
+   * "Renders the monthly EM-DAT record" — true for risk-knowledge AND
+   * storylines, which read the same data.
+   *
+   * Named this way because every render path below asks that question, not
+   * "is the stage risk-knowledge". Fixing only the FETCH for storylines left
+   * the grid drawn and uncoloured: `fillFor` and the cell-has-data test were
+   * still gated on the stage name, so the data arrived and nothing used it.
+   */
+  const isRK = stage === 'risk-knowledge' || stage === 'storylines';
   const isRM = stage === 'risk-monitoring';
   // Storylines reads the same monthly EM-DAT record as risk-knowledge. Without
   // this the stage rendered an empty grid: the fetch below was gated on isRK
@@ -378,6 +387,11 @@ export function DisasterCalendar({
     (urlKey: string, lookupKey: string) => {
       // Risk-knowledge: only respond to clicks on cells that actually have
       // events; the EventListPanel takes over event-selection from there.
+      // At storylines the calendar is CONTEXT, not the index — the timeline
+      // is. And setSelectedMonth clears selectedEventKey in the reducer, so a
+      // click here would close the event panel the reader is reading. Ignore
+      // it rather than make the calendar destructive.
+      if (stage === 'storylines') return;
       if (isRK) {
         const bucket = groupedRef.current.get(lookupKey);
         if (!bucket || bucket.length === 0) return;
@@ -389,7 +403,7 @@ export function DisasterCalendar({
       }
       setSelectedMonth(urlKey);
     },
-    [setSelectedMonth, isRK],
+    [setSelectedMonth, isRK, stage],
   );
 
   const years = useMemo(() => {

@@ -293,34 +293,31 @@ export function DisasterCalendar({
    * job runs at ~17:00 UTC and the newest init is yesterday's until it does.
    * The calendar's own keys are the only honest answer, and this asks them.
    *
-   * Three guards, each for a case that would otherwise be a bug:
+   * Two guards, each for a case that would otherwise be a bug:
    *  - `urlSynced` — Scenario Mode drives `selectedMonth` from its round
    *    cursor; choosing a date for it would fight that.
    *  - `selectedMonthRef.current == null` — read through the ref, not the
    *    closure, so a deep link that arrived in the same tick is seen. A
    *    `?date=` must win over this.
-   *  - `pickedFor` — fires once per (stage, hazard). Switching hazard clears
-   *    the date, and landing on that hazard's newest init is right; re-running
-   *    on every keystroke of state is not.
+   *
+   * There is deliberately NO "already picked" latch. A first version had one,
+   * keyed on `(stage, hazard)`, and it left Monitor **empty** on the way back:
+   * go to Disaster events and return, and the reducer has cleared the date
+   * (every `setStage` does) while the latch still said this pair was spent.
+   * Nothing is needed in its place, because the only way `selectedMonth`
+   * becomes null at this stage is a stage or hazard change — there is no
+   * clear-the-date control — and both of those are in the dependency list
+   * below. `selectedMonth` is not: a reader's own click must not re-run this.
    */
-  const pickedFor = useRef<string | null>(null);
   useEffect(() => {
     if (!isRM || !urlSynced) return;
-    const key = `${stage}:${hazard}`;
-    if (pickedFor.current === key) return;
-    if (selectedMonthRef.current != null) {
-      // Something was already chosen (a deep link, or the reader). Count the
-      // default as spent so clearing it later does not yank them to "newest".
-      pickedFor.current = key;
-      return;
-    }
+    if (selectedMonthRef.current != null) return;
     if (ibfSummary.size === 0) return;
     // ISO keys at one granularity per hazard, so lexicographic max is the
     // chronological max — no Date parsing and no timezone to get wrong.
     let newest = '';
     ibfSummary.forEach((_v, k) => { if (k > newest) newest = k; });
     if (!newest) return;
-    pickedFor.current = key;
     setSelectedMonth(newest);
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // `ibfSummary`, not `activeSummary`: the latter is declared below this

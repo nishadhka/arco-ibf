@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 import { DagModal } from './DagModal';
 import { StorylineDag } from './StorylineDag';
+import { StorylineDekadCalendar } from './StorylineDekadCalendar';
 import { StorylineEvidence } from './StorylineEvidence';
 import { StorylineMap } from './StorylineMap';
 import {
@@ -206,6 +207,10 @@ export function StorylineEventPanel() {
           their unit. */}
       {dag && win && basin && (
         <>
+          {/* The analysed timesteps on a date axis. Above the basin selector
+              because "when" precedes "where" when reading an event. */}
+          <StorylineDekadCalendar dag={dag} entry={entry} window={win} onPick={setWin} />
+
           {/* Basins, when the event has more than one. Showing only the first
               was a shortcut; an event spans 2-5 basins and which one you are
               looking at changes every number in the graph. */}

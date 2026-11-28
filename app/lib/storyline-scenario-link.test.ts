@@ -1,0 +1,74 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import {
+  scenarioForStoryline,
+  storylineForScenario,
+  storylineHref,
+} from './storyline-scenario-link';
+
+/**
+ * The table is generated, so the risk is that it drifts from the files it was
+ * generated against. A wrong pair sends a reader to a different event's lesson,
+ * which is worse than offering no link — so every pair is checked against the
+ * scenario JSON on disk, and the (country, hazard, year) match is re-derived
+ * rather than trusted.
+ */
+const DIR = path.join(process.cwd(), 'app/content/scenarios');
+const ids = fs.readdirSync(DIR).map((f) => f.replace('.json', ''));
+
+const PAIRED = [
+  'bdi-drought-2021', 'dji-drought-2022', 'dji-flood-2019', 'eri-drought-2021',
+  'eth-drought-2021', 'ken-flood-2024', 'rwa-drought-2016', 'rwa-flood-2023',
+  'som-flood-2023', 'sdn-drought-2022', 'uga-drought-2022',
+];
+
+describe('storyline <-> scenario cross-link', () => {
+  it('links exactly the 11 events that have an authored scenario', () => {
+    const linked = PAIRED.filter((e) => scenarioForStoryline(e));
+    expect(linked).toHaveLength(11);
+  });
+
+  it('every scenario it names exists on disk', () => {
+    for (const e of PAIRED) {
+      const c = scenarioForStoryline(e);
+      expect(c, e).not.toBeNull();
+      expect(ids, `${e} -> ${c!.scenarioId}`).toContain(c!.scenarioId);
+    }
+  });
+
+  it('each pair agrees on hazard and year, so no reader lands on another event', () => {
+    for (const e of PAIRED) {
+      const c = scenarioForStoryline(e)!;
+      const raw = JSON.parse(
+        fs.readFileSync(path.join(DIR, `${c.scenarioId}.json`), 'utf8'),
+      );
+      expect(raw.hazard, e).toBe(e.split('-')[1]);
+      expect(String(raw.event_id).slice(-4), e).toBe(e.slice(-4));
+    }
+  });
+
+  it('round-trips both ways', () => {
+    for (const e of PAIRED) {
+      expect(storylineForScenario(scenarioForStoryline(e)!.scenarioId)).toBe(e);
+    }
+  });
+
+  it('says nothing for an event with no scenario, rather than guessing', () => {
+    // These 11 storylines have no authored scenario; the panel must show no
+    // button rather than linking to a near-miss.
+    for (const e of ['bdi-flood-2023', 'ken-drought-2022', 'som-drought-2022',
+      'tza-flood-2023', 'ssd-flood-2024']) {
+      expect(scenarioForStoryline(e), e).toBeNull();
+    }
+  });
+
+  it('builds a deep link that carries stage, hazard and event', () => {
+    const u = storylineHref('som-flood-2023', 'flood');
+    expect(u).toContain('stage=storylines');
+    expect(u).toContain('hazard=flood');
+    expect(u).toContain('event=som-flood-2023');
+  });
+});

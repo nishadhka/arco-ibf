@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import { CrmaMrDag } from 'app/components/mdx/CrmaMrDag';
@@ -19,6 +20,7 @@ import type {
   StorylineDagResponse,
   StorylineIndexEntry,
 } from 'app/types/storylines';
+import { scenarioForStoryline } from 'app/lib/storyline-scenario-link';
 import { usePipelineStore } from 'app/store/providers/pipeline';
 
 /**
@@ -67,6 +69,7 @@ export function StorylineEventPanel() {
   const [err, setErr] = useState<string | null>(null);
 
   const on = stage === 'storylines' && !!selectedEventKey;
+  const companion = selectedEventKey ? scenarioForStoryline(selectedEventKey) : null;
 
   useEffect(() => {
     if (!on || !selectedEventKey) return;
@@ -129,15 +132,28 @@ export function StorylineEventPanel() {
             </>
           )}
         </div>
-        <button type='button' className='usa-button usa-button--outline usa-button--small'
-          onClick={() => {
-            if (!entry) return;
-            fetchStorylineNarrative(entry.hazard)
-              .then((n) => setDrawer(n.markdown))
-              .catch((e) => setErr(String(e)));
-          }}>
-          cross-event sections and ledger
-        </button>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          {/* The authored scenario for this event, where one exists — 11 of the
+              22. Storylines and scenarios stay separate artefacts; this offers
+              the companion and says nothing when there is none, rather than
+              implying every event has a lesson. */}
+          {companion && (
+            <Link className='usa-button usa-button--small'
+              href={`/scenario/${companion.scenarioId}`}
+              title={`Authored teaching scenario: ${companion.scenarioTitle}`}>
+              Run as scenario →
+            </Link>
+          )}
+          <button type='button' className='usa-button usa-button--outline usa-button--small'
+            onClick={() => {
+              if (!entry) return;
+              fetchStorylineNarrative(entry.hazard)
+                .then((n) => setDrawer(n.markdown))
+                .catch((e) => setErr(String(e)));
+            }}>
+            cross-event sections and ledger
+          </button>
+        </div>
         {err && <span className='usa-tag usa-tag--error'>load failed</span>}
       </div>
 

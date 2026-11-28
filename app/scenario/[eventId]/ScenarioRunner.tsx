@@ -1,5 +1,9 @@
 'use client';
 
+import Link from 'next/link';
+
+import { storylineForScenario, storylineHref } from 'app/lib/storyline-scenario-link';
+
 import React, { useEffect, useMemo, useState } from 'react';
 import { PipelineProvider, usePipelineStore } from 'app/store/providers/pipeline';
 import { DisasterCalendar } from 'app/components/dashboard/DisasterCalendar';
@@ -358,6 +362,22 @@ function ScenarioBoard({ scenario }: { scenario: Scenario }) {
               {scenario.country} · {scenario.admin1}
             </span>
             <span className='scn-secondary'>signal: {scenario.forecastability}</span>
+            {/* The reconstructed storyline for the same event, where one
+                exists — 11 of the 23 scenarios have one. This is the reverse of
+                the "Run as scenario" link on the storylines stage: the
+                storyline carries the forecasts, the observed atmosphere and an
+                epistemic verdict for this event, which is the evidence behind
+                the lesson rather than a second version of it. */}
+            {storylineForScenario(scenario.event_id) && (
+              <Link className='scn-secondary'
+                href={storylineHref(
+                  storylineForScenario(scenario.event_id) as string,
+                  scenario.hazard,
+                )}
+                title='The reconstructed forecast storyline for this event: forecasts, observed atmosphere and an epistemic verdict'>
+                storyline evidence →
+              </Link>
+            )}
           </p>
           <h1 className='scn-round-header__scenario'>{scenario.title}</h1>
           <p className='scn-round-header__round'>

@@ -197,8 +197,8 @@ export function DisasterCalendar({
   const [countryLoading, setCountryLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [cursorYear, setCursorYear] = useState<number | null>(null);
-  const { hazard, stage, selectedMonth, selectedWindow, setSelectedEventKey, setSelectedMonth } =
-    usePipelineStore();
+  const { hazard, stage, selectedMonth, selectedWindow, urlSynced,
+          setSelectedEventKey, setSelectedMonth } = usePipelineStore();
 
   /**
    * "Renders the monthly EM-DAT record" — true for risk-knowledge AND
@@ -222,12 +222,13 @@ export function DisasterCalendar({
   // array (we don't want to refetch on every cell click), so the closure
   // captures whatever selectedMonth was on the render the effect ran.
   //
-  // That captured value is `null` (default state) when:
-  //   - hazard is 'drought' (= defaultState.hazard), so the effect does
-  //     not re-run when syncFromUrl updates selectedMonth from the URL —
-  //     leading to the bug where drought deep links like
-  //     ?hazard=drought&month=2021-01&event=2021-IBF01-BDI got
-  //     auto-redirected to ?month=1990-01.
+  // That captured value is `null` (default state) when the URL's hazard equals
+  // `defaultState.hazard`, because then the effect does not re-run when
+  // syncFromUrl updates selectedMonth — which is how drought deep links like
+  // ?hazard=drought&month=2021-01&event=2021-IBF01-BDI once got auto-redirected
+  // to ?month=1990-01. **Which hazard that is has changed** (it was drought,
+  // it is now flood), so do not read the hazard name out of this comment: the
+  // ref below is what makes it not matter.
   //
   // Reading from this ref inside the callback gives us the latest value.
   const selectedMonthRef = useRef(selectedMonth);
@@ -281,6 +282,52 @@ export function DisasterCalendar({
       .catch((err) => console.error('IBF calendar fetch failed', err));
     return () => { cancelled = true; };
   }, [isRM, hazard, selectedWindow]);
+
+  /**
+   * Risk Monitoring with nothing selected lands on the NEWEST date the
+   * calendar returned.
+   *
+   * Derived, never written down. The medium-range feed takes one
+   * initialisation a day, so any date in the source is wrong from the day
+   * after it is committed — and `$(date -u)` is wrong too, because the daily
+   * job runs at ~17:00 UTC and the newest init is yesterday's until it does.
+   * The calendar's own keys are the only honest answer, and this asks them.
+   *
+   * Three guards, each for a case that would otherwise be a bug:
+   *  - `urlSynced` — Scenario Mode drives `selectedMonth` from its round
+   *    cursor; choosing a date for it would fight that.
+   *  - `selectedMonthRef.current == null` — read through the ref, not the
+   *    closure, so a deep link that arrived in the same tick is seen. A
+   *    `?date=` must win over this.
+   *  - `pickedFor` — fires once per (stage, hazard). Switching hazard clears
+   *    the date, and landing on that hazard's newest init is right; re-running
+   *    on every keystroke of state is not.
+   */
+  const pickedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isRM || !urlSynced) return;
+    const key = `${stage}:${hazard}`;
+    if (pickedFor.current === key) return;
+    if (selectedMonthRef.current != null) {
+      // Something was already chosen (a deep link, or the reader). Count the
+      // default as spent so clearing it later does not yank them to "newest".
+      pickedFor.current = key;
+      return;
+    }
+    if (ibfSummary.size === 0) return;
+    // ISO keys at one granularity per hazard, so lexicographic max is the
+    // chronological max — no Date parsing and no timezone to get wrong.
+    let newest = '';
+    ibfSummary.forEach((_v, k) => { if (k > newest) newest = k; });
+    if (!newest) return;
+    pickedFor.current = key;
+    setSelectedMonth(newest);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // `ibfSummary`, not `activeSummary`: the latter is declared below this
+    // effect (naming it here would read it inside its TDZ), and the
+    // country-filtered variant it falls back to is a Scenario Mode concern,
+    // which `urlSynced` has already excluded.
+  }, [isRM, urlSynced, stage, hazard, ibfSummary]);
 
   // RM + focusCountry: fetch the per-country calendar (one request; counts are
   // aggregated server-side to this country's admin-1s on the boundary parquet).

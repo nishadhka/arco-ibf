@@ -9,19 +9,26 @@ import type { StorylineIndexEntry } from 'app/types/storylines';
 import { usePipelineStore } from 'app/store/providers/pipeline';
 
 /**
- * The 22 events as a plain list — the index for the storylines stage.
+ * The events as a list — the index for the storylines stage, **one hazard at a
+ * time**, in three columns.
  *
  * This replaced a calendar and a choropleth. Both were buildable and neither
  * was usable: a storyline is addressed by EVENT, and a date grid asks the
  * reader to work out which cell holds the event they want before they can open
- * it. A list of twenty-two named things needs no decoding.
+ * it. A list of named things needs no decoding.
+ *
+ * It showed all 22, with the other hazard's eleven **dimmed** on the grounds
+ * that they were context. They were not: dimmed text that is still clickable
+ * reads as disabled, so half the list looked broken, and it made the list long
+ * enough to scroll in a pane that does not need to. The hazard toggle is three
+ * centimetres away. Eleven in three columns is four rows and no scroll.
  *
  * The timeline below still carries the time structure — period, focus, inits,
  * dekads — which is where that belongs: it answers "when, and for how long",
  * while this answers "which one".
  */
 export function StorylineList() {
-  const { stage, hazard, selectedEventKey, setHazard, setSelectedEventKey } = usePipelineStore();
+  const { stage, hazard, selectedEventKey, setSelectedEventKey } = usePipelineStore();
   const [events, setEvents] = useState<StorylineIndexEntry[]>([]);
 
   useEffect(() => {
@@ -31,12 +38,12 @@ export function StorylineList() {
     return () => { dead = true; };
   }, [stage]);
 
-  const groups = useMemo(() => {
-    const sorted = events.slice().sort(byCountryThenHazard);
-    return (['flood', 'drought'] as const).map(
-      (h) => [h, sorted.filter((e) => e.hazard === h)] as const,
-    );
-  }, [events]);
+  // Eleven of each today. Filtered and counted from the data, not asserted,
+  // because the producer adds events and the count is not ours to fix.
+  const shown = useMemo(
+    () => events.filter((e) => e.hazard === hazard).sort(byCountryThenHazard),
+    [events, hazard],
+  );
 
   if (stage !== 'storylines') return null;
 
@@ -44,58 +51,54 @@ export function StorylineList() {
     <div className='card' style={{ margin: 0 }}>
       <div className='card__header' style={{ paddingBottom: 2 }}>
         <div>
-          <p className='eyebrow' style={{ margin: 0 }}>Storylines · {events.length} events</p>
-          <h3 style={{ margin: 0, fontSize: '0.95rem' }}>Pick an event</h3>
+          <p className='eyebrow' style={{ margin: 0 }}>
+            Storylines · {shown.length} {hazard} of {events.length}
+          </p>
+          <h3 style={{ margin: 0, fontSize: '0.95rem' }}>Pick a {hazard} event</h3>
         </div>
       </div>
 
-      {groups.map(([h, list]) => (
-        <div key={h} style={{ padding: '2px 8px 6px' }}>
-          <p style={{
-            margin: '2px 0 3px', fontSize: '0.64rem', textTransform: 'uppercase',
-            letterSpacing: '0.08em', color: '#6b7280',
-          }}>{h} · {list.length}</p>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {list.map((e) => {
-              const sel = selectedEventKey === e.event_id;
-              const neutral = isNeutralVerdict(e.verdict);
-              const r = verdictRank(e.verdict);
-              return (
-                <li key={e.event_id}>
-                  <button type='button'
-                    onClick={() => { setHazard(e.hazard); setSelectedEventKey(e.event_id); }}
-                    style={{
-                      display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer',
-                      padding: '3px 6px', marginBottom: 2, borderRadius: 4,
-                      fontFamily: 'inherit', lineHeight: 1.35,
-                      background: sel ? '#eef2ff' : 'transparent',
-                      border: sel ? '1px solid #1d4ed8' : '1px solid transparent',
-                      // Dimmed, not hidden, when the hazard filter is elsewhere:
-                      // the other eleven are still the context for these.
-                      opacity: hazard === e.hazard ? 1 : 0.55,
-                    }}>
-                    <span style={{ fontSize: '0.76rem', color: '#111827', fontWeight: sel ? 700 : 400 }}>
-                      {e.label}
-                    </span>
-                    <br />
-                    <span style={{ fontSize: '0.64rem' }}>
-                      {/* The verdict as a word, never only a colour — and never
-                          a hazard colour where the producer said no judgement
-                          is warranted. */}
-                      <span style={{
-                        color: neutral ? '#6b7280' : '#111827',
-                        fontStyle: neutral ? 'italic' : 'normal',
-                      }}>{e.verdict}</span>
-                      {r != null && <span style={{ color: '#6b7280' }}> · {r}/5</span>}
-                      <span style={{ color: '#6b7280' }}> · {ERA5_BADGE[e.era5_check]}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+      {/* Three columns, filling row by row, so eleven events are four rows.
+          A class rather than an inline style because the narrow-pane fallback
+          to one column is a media query, and those cannot be inlined — see
+          `.story-list` in _ui-dashboard.scss. */}
+      <ul className='story-list'>
+        {shown.map((e) => {
+          const sel = selectedEventKey === e.event_id;
+          const neutral = isNeutralVerdict(e.verdict);
+          const r = verdictRank(e.verdict);
+          return (
+            <li key={e.event_id} style={{ minWidth: 0 }}>
+              <button type='button'
+                onClick={() => setSelectedEventKey(e.event_id)}
+                aria-pressed={sel}
+                style={{
+                  display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer',
+                  padding: '3px 6px', borderRadius: 4,
+                  fontFamily: 'inherit', lineHeight: 1.35,
+                  background: sel ? '#eef2ff' : 'transparent',
+                  border: sel ? '1px solid #1d4ed8' : '1px solid transparent',
+                }}>
+                <span style={{ fontSize: '0.76rem', color: '#111827', fontWeight: sel ? 700 : 400 }}>
+                  {e.label}
+                </span>
+                <br />
+                <span style={{ fontSize: '0.64rem' }}>
+                  {/* The verdict as a word, never only a colour — and never
+                      a hazard colour where the producer said no judgement
+                      is warranted. */}
+                  <span style={{
+                    color: neutral ? '#6b7280' : '#111827',
+                    fontStyle: neutral ? 'italic' : 'normal',
+                  }}>{e.verdict}</span>
+                  {r != null && <span style={{ color: '#6b7280' }}> · {r}/5</span>}
+                  <span style={{ color: '#6b7280' }}> · {ERA5_BADGE[e.era5_check]}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

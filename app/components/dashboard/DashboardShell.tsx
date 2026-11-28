@@ -289,7 +289,11 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
   // the compiler cannot warn about the branch it folds into the default.
   const isRK = stage === 'risk-knowledge';
   const isSL = stage === 'storylines';
-  const isRM = stage === 'risk-monitoring';
+  // No `isRM`: storylines renders no calendar/map panes at all, so inside
+  // those panes the only remaining choice is risk-knowledge or
+  // risk-monitoring, and a third arm would be dead. A `? :` that folded
+  // storylines into the monitoring branch is exactly how this stage silently
+  // inherited the monitoring layout once.
 
   return (
     <>
@@ -339,58 +343,63 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
               times | the outlook for the clicked region. */}
         {/* Storylines render no quad console at all — the timeline and
             event panel below are the whole stage. */}
-        <div className={`dash-console__body dash-console__body--quad${isRK ? ' dash-console__body--rk' : ''}`}>
+        <div className={`dash-console__body dash-console__body--quad${
+          isRK ? ' dash-console__body--rk' : ''}${isSL ? ' dash-console__body--sl' : ''}`}>
           <div className='dash-console__pane dash-console__pane--event'>
             {isRK ? <EventListPanel /> : isSL ? <StorylineList /> : <MarkdownPanel />}
           </div>
-          <div className='dash-console__pane dash-console__pane--cal'>
-            {/* No calendar at the storylines stage. A date grid is the wrong
-                index for a thing addressed by event: it asks the reader to work
-                out which cell holds the event they want before they can open
-                it. The list in the pane to the left names all twenty-two, and
-                the timeline below carries the time structure — period, focus,
-                inits, dekads — which is where that belongs. Tried as a
-                highlighted monthly grid first; removed because usable beats
-                buildable. */}
-            {isSL ? null : (
-              <DisasterCalendar
-                mode={calendarConfig.mode}
-                startYear={calendarConfig.startYear}
-                endYear={calendarConfig.endYear}
-              />
-            )}
-          </div>
-          <div className='dash-console__pane dash-console__pane--map'>
-            {/* The map and its lead row as one block in the map column. */}
-            <div className='dash-console__stick'>
+          {/* The calendar and map panes are NOT RENDERED at storylines, rather
+              than rendered empty.
+              No calendar, because a date grid is the wrong index for a thing
+              addressed by event: it asks the reader to work out which cell
+              holds the event they want before they can open it. The list in
+              the pane above names all eleven of the chosen hazard, and the
+              timeline below carries the time structure — period, focus, inits,
+              dekads — which is where that belongs.
+              They used to render as empty divs, which left the list in one
+              half of a two-column grid with the other half blank — and the
+              list has three columns to fit. An empty grid cell still takes its
+              track; `:empty` only ever hid the detail pane. */}
+          {!isSL && (
+            <>
+              <div className='dash-console__pane dash-console__pane--cal'>
+                <DisasterCalendar
+                  mode={calendarConfig.mode}
+                  startYear={calendarConfig.startYear}
+                  endYear={calendarConfig.endYear}
+                />
+              </div>
+              <div className='dash-console__pane dash-console__pane--map'>
+                {/* The map and its lead row as one block in the map column. */}
+                <div className='dash-console__stick'>
+                  {isRK ? (
+                    <RkMap startYear={calendarConfig.startYear} endYear={calendarConfig.endYear} />
+                  ) : (
+                    <>
+                      {/* Flood monitoring on a medium-range date: the five lead
+                          windows as small maps (renders null otherwise). */}
+                      <WindowMapRow />
+                      <DisasterMap />
+                    </>
+                  )}
+                </div>
+              </div>
               {isRK ? (
-                <RkMap startYear={calendarConfig.startYear} endYear={calendarConfig.endYear} />
-              ) : isRM ? (
-                <>
-                  {/* Flood monitoring on a medium-range date: the five lead
-                      windows as small maps (renders null otherwise). */}
-                  <WindowMapRow />
-                  <DisasterMap />
-                </>
-              ) : null}
-              {/* Nothing here at storylines: the basin map is keyed on the
-                  selected window and lives with the evidence it belongs to. */}
-            </div>
-          </div>
-          {isRK ? (
-            <div className='dash-console__pane dash-console__pane--detail' role='region' aria-label='Event storyline'>
-              <MarkdownPanel />
-            </div>
-          ) : isSL ? null : (
-            // Each panel renders null when its hazard/stage does not match; the
-            // pane hides itself when all do (CSS :empty). The diagram stays
-            // expandable to a full-screen copy.
-            <div className='dash-console__pane dash-console__pane--detail dash-console__detail'
-              role='region' aria-label='Selected region in detail'>
-              <BoundaryDagPanel expandable />
-              <BoundaryCrmaMrPanel expandable />
-              <BoundaryDagPanelDrought expandable />
-            </div>
+                <div className='dash-console__pane dash-console__pane--detail' role='region' aria-label='Event storyline'>
+                  <MarkdownPanel />
+                </div>
+              ) : (
+                // Each panel renders null when its hazard/stage does not match; the
+                // pane hides itself when all do (CSS :empty). The diagram stays
+                // expandable to a full-screen copy.
+                <div className='dash-console__pane dash-console__pane--detail dash-console__detail'
+                  role='region' aria-label='Selected region in detail'>
+                  <BoundaryDagPanel expandable />
+                  <BoundaryCrmaMrPanel expandable />
+                  <BoundaryDagPanelDrought expandable />
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>

@@ -15,8 +15,16 @@ import type { StorylineIndexEntry } from 'app/types/storylines';
 import { usePipelineStore } from 'app/store/providers/pipeline';
 
 /**
- * The 22 storylines on one time axis — 11 countries, each split into a flood
- * row and a drought row.
+ * The storylines on one time axis — **one hazard at a time**, one row per
+ * country, chosen by the hazard toggle.
+ *
+ * It drew all 22 at once, eleven countries each split into a flood row and a
+ * drought row. Twenty-two rows of 13px put the two hazards' ramps side by side
+ * in one picture, which is exactly the comparison the colour is NOT making:
+ * the ramps encode the strength of an epistemic verdict within a hazard, and
+ * reading a dark blue against a dark orange invites a severity comparison that
+ * does not exist. One hazard at a time halves the height, puts each country on
+ * a single row, and makes the toggle do something.
  *
  * **One request, no DAG fetches.** Everything drawn here comes from
  * `/api/storylines/index` (30 KB): the period, the focus, the forecast issue
@@ -52,7 +60,7 @@ function colourOf(e: StorylineIndexEntry): string {
 type Hover = { e: StorylineIndexEntry; x: number; y: number; init?: string } | null;
 
 export function StorylineTimeline() {
-  const { stage, setHazard, setSelectedEventKey, selectedEventKey } = usePipelineStore();
+  const { stage, hazard, setSelectedEventKey, selectedEventKey } = usePipelineStore();
   const boxRef = useRef<HTMLDivElement>(null);
   const { width } = useResizeObserver(boxRef, 960, 320);
   const [events, setEvents] = useState<StorylineIndexEntry[]>([]);
@@ -70,9 +78,17 @@ export function StorylineTimeline() {
     };
   }, [stage]);
 
+  // Only the toggled hazard. Eleven of each, so eleven rows either way — but
+  // derived from the data rather than assumed, because the producer adds
+  // events and the count is not ours to fix.
+  const shown = useMemo(
+    () => events.filter((e) => e.hazard === hazard).sort(byCountryThenHazard),
+    [events, hazard],
+  );
+
   const isos = useMemo(
-    () => Array.from(new Set(events.map((e) => e.iso))).sort(),
-    [events],
+    () => Array.from(new Set(shown.map((e) => e.iso))).sort(),
+    [shown],
   );
 
   const x = useMemo(
@@ -87,10 +103,10 @@ export function StorylineTimeline() {
     [width],
   );
 
-  const rowY = (e: StorylineIndexEntry) =>
-    PAD_T + (isos.indexOf(e.iso) * 2 + (e.hazard === 'flood' ? 0 : 1)) * ROW_H;
+  // One row per country now, not two — the hazard is the view, not a sub-row.
+  const rowY = (e: StorylineIndexEntry) => PAD_T + isos.indexOf(e.iso) * ROW_H;
 
-  const height = PAD_T + isos.length * 2 * ROW_H + 24;
+  const height = PAD_T + isos.length * ROW_H + 24;
   const d = (s: string) => x(new Date(s));
 
   if (stage !== 'storylines') return null;
@@ -99,14 +115,17 @@ export function StorylineTimeline() {
     <div className='card' ref={boxRef}>
       <div className='card__header'>
         <div>
-          <p className='eyebrow'>Storylines · 22 reconstructed events</p>
-          <h3>Event timeline</h3>
+          <p className='eyebrow'>
+            Storylines · {shown.length} {hazard} events of {events.length}
+          </p>
+          <h3>Event timeline — {hazard}</h3>
           <p className='text-base-dark' style={{ fontSize: '0.78rem', margin: '0.25rem 0 0' }}>
             Thin bar: the event period. Thick bar: the focus — the wettest 15-day
             spell for a flood, the failed season for a drought. Ticks: forecast
             issue dates. Faint ticks on droughts: dekads. Colour is the{' '}
             <strong>epistemic verdict</strong>, not severity; grey means the
-            producer judged that no verdict is warranted.
+            producer judged that no verdict is warranted. The hazard toggle
+            above picks which eleven are drawn.
           </p>
         </div>
         {err && <span className='usa-tag usa-tag--error'>index unavailable</span>}
@@ -114,7 +133,7 @@ export function StorylineTimeline() {
 
       <div style={{ position: 'relative' }}>
         <svg width={width} height={height} role='img'
-          aria-label='Timeline of 22 storyline events by country and hazard'>
+          aria-label={`Timeline of ${shown.length} ${hazard} storyline events by country`}>
           {/* year gridlines */}
           {d3.utcYear.range(new Date('2016-01-01'), new Date('2025-01-01')).map((t) => (
             <g key={+t}>
@@ -126,31 +145,27 @@ export function StorylineTimeline() {
             </g>
           ))}
 
-          {/* country labels, one per pair of rows */}
+          {/* country labels, one per row. The per-row "flood"/"drought"
+              captions are gone with the split: the heading names the hazard
+              once, and repeating it eleven times said nothing. */}
           {isos.map((iso, i) => (
-            <text key={iso} x={PAD_L - 8} y={PAD_T + (i * 2 + 1) * ROW_H - 1}
+            <text key={iso} x={PAD_L - 8} y={PAD_T + i * ROW_H + 9}
               textAnchor='end' fontSize='9' fontWeight='700' fill='#374151'>{iso}</text>
           ))}
-          {isos.map((iso, i) => (
-            <g key={`${iso}-hz`}>
-              <text x={6} y={PAD_T + i * 2 * ROW_H + 9} fontSize='6.5' fill='#6b7280'>flood</text>
-              <text x={6} y={PAD_T + (i * 2 + 1) * ROW_H + 9} fontSize='6.5' fill='#6b7280'>drought</text>
-            </g>
-          ))}
 
-          {events.slice().sort(byCountryThenHazard).map((e) => {
+          {shown.map((e) => {
             const y = rowY(e);
             const c = colourOf(e);
             const sel = selectedEventKey === e.event_id;
             return (
               <g key={e.event_id}
                 style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  // Keep hazard in sync, or the rest of the page shows the
-                  // other hazard's calendar for the selected event.
-                  setHazard(e.hazard);
-                  setSelectedEventKey(e.event_id);
-                }}
+                // No setHazard here any more: every row drawn is already the
+                // toggled hazard. Calling it would also be actively wrong —
+                // the reducer CLEARS selectedEventKey on a hazard change, so
+                // it only worked before because the two dispatches batched in
+                // that order.
+                onClick={() => setSelectedEventKey(e.event_id)}
                 onMouseLeave={() => setHover(null)}>
                 {/* period — thin */}
                 <rect x={d(e.dates.period.start)} y={y + 5}
@@ -209,10 +224,13 @@ export function StorylineTimeline() {
       <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap',
         padding: '4px 10px 8px', fontSize: '0.7rem', color: '#374151' }}>
         <span><strong>verdict</strong></span>
+        {/* One ramp, the one on screen. Showing both put a blue chip beside an
+            orange one at every step, which reads as a scale spanning the two
+            hazards — and there is no such scale. */}
         {['low', 'medium-low', 'medium', 'medium-high', 'high'].map((lab, i) => (
           <span key={lab} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-            <span style={{ width: 9, height: 9, borderRadius: 2, background: FLOOD_RAMP[i] }} />
-            <span style={{ width: 9, height: 9, borderRadius: 2, background: DROUGHT_RAMP[i] }} />
+            <span style={{ width: 9, height: 9, borderRadius: 2,
+              background: (hazard === 'flood' ? FLOOD_RAMP : DROUGHT_RAMP)[i] }} />
             {lab}
           </span>
         ))}

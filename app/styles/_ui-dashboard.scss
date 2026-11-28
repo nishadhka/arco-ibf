@@ -430,3 +430,35 @@
   .dash-tip,
   .dash-seg__item:nth-last-child(-n + 2):not(:first-child) .dash-tip { left: 0; right: 0; width: auto; max-width: none; }
 }
+
+// ── Storylines index: eleven events of one hazard, three columns ────────────
+// Four rows and no scroll in the pane. `minmax(0, 1fr)` rather than `1fr`
+// because a long label would otherwise widen its own track and push the other
+// two columns out of the pane. One column where three 230px tracks will not
+// fit — the pane is half the console on a wide screen, so this fires on the
+// pane's width as much as on the phone.
+.story-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px var(--ds-2);
+  list-style: none;
+  margin: 0;
+  padding: var(--ds-1) var(--ds-2) var(--ds-2);
+
+  > li { min-width: 0; }
+
+  @media (max-width: 860px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Storylines: ONE pane, so one column. The quad grid goes to two columns at
+// 1200px; with the calendar and map panes unrendered that left the event list
+// in one half and nothing in the other, and the list needs the width for its
+// three columns.
+.dash-console__body--sl {
+  @media (min-width: 1200px) { grid-template-columns: minmax(0, 1fr); }
+}

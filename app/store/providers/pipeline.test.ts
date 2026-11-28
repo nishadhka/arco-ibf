@@ -93,3 +93,38 @@ describe('URL round-trip: write then read', () => {
     expect(Object.keys(STAGE_ALIASES)).toContain('risk-decisions');
   });
 });
+
+/**
+ * The landing default moved to flood risk-monitoring, so that the first thing
+ * on screen is the newest initialisation rather than a nine-year historical
+ * record. Two things that silently depended on the old default:
+ */
+describe('the landing default', () => {
+  it('honours ?event= with no ?stage=, which the new default would have dropped', () => {
+    // `?event=` can only mean a stage that CHOOSES an event. The parser used
+    // to fall back to `defaultState.stage` here — correct while that was
+    // risk-knowledge, and wrong the moment it became risk-monitoring, where
+    // the event key is derived from the date and a URL one is ignored.
+    // `buildUrl` always writes a stage, so this only ever affected
+    // hand-written links — which is why it would not have shown up in use.
+    const back = parseUrlState(sp('?event=2019-0123-UGA'));
+    expect(back.selectedEventKey).toBe('2019-0123-UGA');
+  });
+
+  it('still refuses ?event= when the URL names risk-monitoring', () => {
+    expect(parseUrlState(sp('?stage=risk-monitoring&event=stale')).selectedEventKey)
+      .toBeUndefined();
+  });
+
+  it('does not write a date into the URL that nobody chose', () => {
+    // The newest initialisation is read off the calendar response at runtime.
+    // A date in the source is wrong every day after it is written — the same
+    // mistake as a hardcoded MR_RANGE.end, which went stale three times in one
+    // week. So an untouched default carries no ?date= and no ?month=.
+    const p = sp(buildUrl('flood', 'risk-monitoring', null, null, 'D1', null));
+    expect(p.get('date')).toBeNull();
+    expect(p.get('month')).toBeNull();
+    expect(p.get('stage')).toBe('risk-monitoring');
+    expect(p.get('window')).toBe('D1');
+  });
+});

@@ -21,6 +21,15 @@ export const VALID_STAGES: PipelineStage[] = ['risk-knowledge', 'risk-monitoring
 export const STAGE_ALIASES: Record<string, PipelineStage> = { 'risk-decisions': 'risk-knowledge' };
 
 interface PipelineContextType extends PipelineState {
+  /**
+   * Whether this provider is the one that owns the URL.
+   *
+   * False under Scenario Mode, which drives the store programmatically. Any
+   * behaviour that *chooses* state on the reader's behalf — such as the
+   * calendar landing on the newest initialisation — must check this, or it
+   * fights the scenario's own cursor for the same field.
+   */
+  urlSynced: boolean;
   setHazard: (hazard: DisasterType) => void;
   setStage: (stage: PipelineStage) => void;
   setSelectedMonth: (month: string | null) => void;
@@ -30,8 +39,16 @@ interface PipelineContextType extends PipelineState {
 }
 
 const defaultState: PipelineState = {
-  hazard: 'drought',
-  stage: 'risk-knowledge',
+  // Flood monitoring, because that is the live question: the medium-range feed
+  // takes a new initialisation every day and the landing view should be the
+  // newest one, not a nine-year historical record. The DATE is not defaulted
+  // here — it cannot be, and must not be. A date written into the source is
+  // wrong every day after it is written (the same mistake as a hardcoded
+  // `MR_RANGE.end`, which went stale three times in one week). `DisasterCalendar`
+  // selects the newest date the calendar actually returned, once it has
+  // returned it, and only when nothing else is selected.
+  hazard: 'flood',
+  stage: 'risk-monitoring',
   selectedMonth: null,
   selectedEventKey: null,
   selectedBoundary: null,
@@ -43,6 +60,7 @@ const defaultState: PipelineState = {
 
 const PipelineContext = createContext<PipelineContextType>({
   ...defaultState,
+  urlSynced: true,
   setHazard: () => undefined,
   setStage: () => undefined,
   setSelectedMonth: () => undefined,
@@ -142,7 +160,15 @@ export function parseUrlState(
     // This must stay in step with `buildUrl`. They were out of step once, and
     // the symptom was that every shared storyline link opened the stage with
     // no event selected and no panel at all.
-    const eventStage = (stage ?? defaultState.stage);
+    // `?event=` with no `?stage=` can only mean a stage that CHOOSES an event,
+    // so the fallback is risk-knowledge explicitly rather than
+    // `defaultState.stage`. It used to read the default, which was fine while
+    // the default *was* risk-knowledge and silently dropped the event the day
+    // the default became risk-monitoring — where the key is derived from the
+    // date, not chosen. Hand-written `/?event=…` links exist; `buildUrl`
+    // always writes a stage, so the app's own links were never affected and
+    // the breakage would have been invisible here.
+    const eventStage = (stage ?? 'risk-knowledge');
     if (event && (eventStage === 'risk-knowledge' || eventStage === 'storylines')) {
       updates.selectedEventKey = event;
     } else if (!event) {
@@ -261,6 +287,7 @@ export function PipelineProvider({
   const value = useMemo(
     () => ({
       ...state,
+      urlSynced: syncUrl,
       setHazard: (hazard: DisasterType) => {
         dispatch({ type: 'setHazard', payload: hazard });
         updateUrl(hazard, state.stage, null, null, state.selectedWindow, state.selectedBoundary);
@@ -288,7 +315,7 @@ export function PipelineProvider({
         updateUrl(state.hazard, state.stage, state.selectedMonth, state.selectedEventKey, window, state.selectedBoundary);
       },
     }),
-    [state, router],
+    [state, router, syncUrl],
   );
 
   return (

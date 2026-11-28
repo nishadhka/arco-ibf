@@ -350,13 +350,12 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
               mode={calendarConfig.mode}
               startYear={calendarConfig.startYear}
               endYear={calendarConfig.endYear}
-              // At the storylines stage the selected event's focus becomes the
-              // calendar window: its span is fully coloured and the rest stays
-              // as muted context. Reusing the scenario-mode prop rather than
-              // adding a second highlight path through 1,100 lines of d3 — the
-              // behaviour it already documents is the behaviour wanted here.
-              windowStart={isSL ? (focusSpan?.start ?? undefined) : undefined}
-              windowEnd={isSL ? (focusSpan?.end ?? undefined) : undefined}
+              // MARKED, not isolated. windowStart/windowEnd dims and un-clicks
+              // everything outside the span, which left two months of a
+              // nine-year calendar live and the rest inert — a dead calendar,
+              // not a highlighted one. highlightStart/End only outlines.
+              highlightStart={isSL ? (focusSpan?.start ?? undefined) : undefined}
+              highlightEnd={isSL ? (focusSpan?.end ?? undefined) : undefined}
             />
           </div>
           <div className='dash-console__pane dash-console__pane--map'>

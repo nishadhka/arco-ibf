@@ -94,6 +94,19 @@ interface Props {
   // omits these → unchanged full-range behaviour.
   windowStart?: string;
   windowEnd?: string;
+  /**
+   * Mark a span WITHOUT disabling anything outside it.
+   *
+   * Distinct from `windowStart`/`windowEnd` on purpose. That pair isolates: it
+   * dims and un-clicks everything outside, which is right for scenario mode
+   * and wrong for marking a storyline's focus — reusing it left two months of a
+   * nine-year calendar active and the rest inert, which reads as a dead
+   * calendar rather than a highlighted one.
+   *
+   * ISO at the grid's granularity, compared lexicographically.
+   */
+  highlightStart?: string;
+  highlightEnd?: string;
 }
 
 // Stage names for the calendar header
@@ -144,11 +157,20 @@ export function DisasterCalendar({
   endYear,
   focusCountry,
   windowStart,
+  highlightStart,
+  highlightEnd,
   windowEnd,
 }: Props) {
   const hasWindow = Boolean(windowStart && windowEnd);
   // True when a cell key (YYYY-MM monthly cell, or YYYY-MM-DD daily cell) falls
   // within the event window. No window set → every cell is in-window (dashboard).
+  /** Inside the marked span. Independent of clickability. */
+  const inHighlight = useCallback(
+    (key: string) => Boolean(highlightStart && highlightEnd
+      && key >= highlightStart && key <= highlightEnd),
+    [highlightStart, highlightEnd],
+  );
+
   const inWindow = useCallback(
     (key: string) => !hasWindow || (key >= windowStart! && key <= windowEnd!),
     [hasWindow, windowStart, windowEnd],
@@ -861,10 +883,14 @@ export function DisasterCalendar({
       // % of 227 admin-1 UNITS on the legacy days. Same scale, different
       // denominator — the legend says so, and the outline says which is which.
       .attr('stroke', (d) => {
+        // A marked span wins the outline: it is the thing the reader was sent
+        // here to find.
+        if (d.valid && inHighlight(d.dateKey)) return '#b45309';
         if (!d.valid || !isRM) return 'none';
         return isMrInit(d.dateKey) ? '#7c3aed' : 'none';
       })
       .attr('stroke-width', (d) => {
+        if (d.valid && inHighlight(d.dateKey)) return cellW >= 8 ? 1.4 : 0.8;
         if (!d.valid || !isRM) return 0;
         // Thinner outline on small cells so it doesn't swallow the fill.
         return isMrInit(d.dateKey) ? (cellW >= 8 ? 1 : 0.5) : 0;
@@ -1102,6 +1128,11 @@ export function DisasterCalendar({
       .attr('data-date', (d) => (d.valid ? d.dateKey : null))
       .attr('data-mr', (d) => (isRM && mode === 'daily' && d.valid && isMrInit(d.dateKey) ? '1' : null))
       .attr('width', cellW).attr('height', cellH)
+      // The marked span, outlined rather than isolated — RK and storylines use
+      // the same monthly grid, and dimming the other 100+ months to point at
+      // two of them made the calendar look dead.
+      .attr('stroke', (d) => (d.valid && inHighlight(d.dateKey) ? '#b45309' : 'none'))
+      .attr('stroke-width', (d) => (d.valid && inHighlight(d.dateKey) ? 1.5 : 0))
       .attr('rx', Math.min(3, cellW / 4)).attr('ry', Math.min(3, cellW / 4))
       .attr('fill', fillFor)
       .style('cursor', (d) => (d.valid && inWindow(d.dateKey) ? 'pointer' : 'default'))

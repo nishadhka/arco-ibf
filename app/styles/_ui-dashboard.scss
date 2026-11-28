@@ -193,15 +193,55 @@
   white-space: nowrap;
 }
 
-// Stage description: one slim line under the controls.
+// Stage description: one slim line under the title.
 .dash-subtitle {
   margin: 0;
-  padding-top: var(--ds-2);
-  border-top: 1px solid var(--ds-border);
   font-size: var(--ds-fs-sm);
   line-height: var(--ds-lh);
   color: var(--ds-text-2);
-  max-width: none;
+  max-width: 96ch;
+}
+
+// ── Content header: which mode is open, and the hazard it applies to ────────
+// Replaces the hero band (title, lede, four standing facts, none of them
+// controls) and the console's own bar, which repeated the hazard and stage.
+// Hazard lives here rather than in the nav: it is a filter on whatever mode is
+// open, so it has to stay visible and one click away from anywhere.
+.dash-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--ds-2) var(--ds-6);
+  padding: var(--ds-4) 0 var(--ds-3);
+}
+.dash-head__text { min-width: 0; }
+.dash-head__text .ds-eyebrow { margin: 0 0 2px; }
+.dash-head__title {
+  margin: 0 0 var(--ds-1);
+  font-size: var(--ds-fs-xl, 1.375rem);
+  font-weight: var(--ds-fw-semibold);
+  line-height: 1.2;
+  color: var(--ds-text);
+}
+.dash-head__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--ds-2) var(--ds-5);
+  min-width: 0;
+}
+// The current selection spans the full width under both columns: it is a
+// read-out, not a control, and wrapping it beside the toggle crowded both.
+.dash-head__sel {
+  grid-column: 1 / -1;
+  padding-top: var(--ds-2);
+  border-top: 1px solid var(--ds-border);
+}
+// Phone / small tablet: title first, controls under it, each control full width.
+@media (max-width: 860px) {
+  .dash-head { grid-template-columns: minmax(0, 1fr); }
+  .dash-head__controls { justify-content: flex-start; }
 }
 
 // ── Risk Decisions call to action ────────────────────────────────────────────
@@ -221,19 +261,10 @@
 
 // ── Operational console: calendar + map in one card ──────────────────────────
 .dash-console { padding: 0; overflow: visible; }
-.dash-console__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-2) var(--ds-4);
-  padding: var(--ds-3) var(--ds-card-pad);
-  border-bottom: 1px solid var(--ds-border);
-  background: var(--ds-surface-2);
-  border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
-}
-.dash-console__head { min-width: 0; }
-.dash-console__head .ds-eyebrow { margin-bottom: 2px; }
+// `.dash-console__bar` and `.dash-console__head` are gone with the markup: the
+// bar said "{hazard} · {stage} · {period}" over the title "Calendar & map",
+// all three of which the content header above now states once — and the title
+// was wrong outright at any stage without a calendar.
 .dash-console__sel {
   display: flex;
   flex-wrap: wrap;
@@ -380,7 +411,6 @@
   }
   .dash-seg--stage .dash-seg__btn { flex-direction: column; gap: 2px; padding-top: 6px; padding-bottom: 6px; }
   .dash-date__hint { white-space: normal; }
-  .dash-console__bar { flex-direction: column; align-items: flex-start; }
   .dash-section__title { font-size: var(--ds-fs-lg); }
 }
 @media (max-width: 640px) {

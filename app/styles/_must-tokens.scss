@@ -53,7 +53,6 @@
   // Layout. --shell matches the 1180px max-width the scenario pages already
   // use; --ledger is the side panel, which collapses under the console on
   // narrow screens.
-  --rail-h: 88px;
   --shell: 1180px;
   --ledger: clamp(300px, 21vw, 400px);
 }

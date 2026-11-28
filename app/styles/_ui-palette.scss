@@ -6,7 +6,7 @@
 // =============================================================================
 
 :root {
-  // Navy replaces the MUST teal-black for every dark surface (hero, top bar,
+  // Navy replaces the MUST teal-black for every dark surface (top bar,
   // tooltips, primary buttons, active step badges).
   --ink: #1e2941;
   --ink-2: #1e2941;
@@ -36,23 +36,6 @@
   // Selected = light-blue fill + red edge (the original chip--active).
   --ds-selected-edge: #b9473b;
   --ds-selected-fill: #e7eef9;
-}
-
-// ── Hero: flat navy, same colour as the stage card ─────────────────────────
-.sky {
-  background: var(--ink);
-}
-.sky__scrim { background: none; }
-
-// ── Selected states: red edge on light blue ────────────────────────────────
-.rail-pick.is-active {
-  border-color: var(--ds-selected-edge);
-  background: rgba(231, 238, 249, 0.14);
-}
-.rail-pick.is-active .rail-pick__dot {
-  border-color: var(--ds-selected-edge);
-  background: var(--ds-selected-edge);
-  box-shadow: 0 0 0 3px rgba(185, 71, 59, 0.3);
 }
 
 .dash-seg__btn {
@@ -85,7 +68,6 @@
 // ── Dark band: soft accent must stay translucent on navy ───────────────────
 .topbar__link.is-active,
 .navitem.open { background: rgba(91, 141, 239, 0.22); color: var(--rain); }
-.ticker-badge { box-shadow: 0 0 0 3px rgba(91, 141, 239, 0.25); }
 
 // ── Risk Knowledge: event list docked under the calendar ───────────────────
 .dash-console .dash-console__pane--cal:has(> .dash-events, > .dash-narrative) > .cal-card { flex: 0 0 auto; }
@@ -599,46 +581,6 @@
   .story-regions__note { font-size: var(--ds-fs-xs); color: var(--ds-text-3); }
 }
 
-// ── Hero: title and lede left, coverage facts far right ────────────────────
-// The hazard selector moved to the control bar (next to Stage); the rail is
-// gone, so the facts ride in the hero row itself and stack under on phones.
-.sky--compact .hero--facts {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-3) var(--ds-6);
-  flex-wrap: wrap;
-  padding-bottom: var(--ds-4);
-  .hero-title { flex: 1 1 auto; min-width: 0; }
-  @media (min-width: 1024px) { .sky__h1 { white-space: nowrap; } }
-}
-// The dashboard is wider than the 87.5rem shell from 1600px; the hero and the
-// top bar follow it so the navy band and the console share one edge.
-@media (min-width: 1600px) {
-  .sky--compact .hero { max-width: 120rem; }
-}
-.hero-facts {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: var(--ds-2) var(--ds-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  .ticker-item { white-space: nowrap; }
-  // Very wide: one line of four; otherwise a 2 × 2 block, so the title keeps
-  // its one line.
-  @media (min-width: 1800px) { grid-template-columns: repeat(4, max-content); }
-  // Phone: the four names in one wrapping row under the lede; the long
-  // descriptions drop (they clipped at 390px).
-  @media (max-width: 640px) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-1) var(--ds-4);
-    .ticker-value { font-size: var(--ds-fs-sm); }
-    .ticker-label { display: none; }
-  }
-}
-
 // ── Hazard chips in the control bar: a coloured dot per hazard ──────────────
 .dash-seg__btn--flood { --hz: #2a5db0; }
 .dash-seg__btn--drought { --hz: #b9473b; }
@@ -666,15 +608,13 @@
 
 // =============================================================================
 // ICPAC branding (after floodwatch.icpac.net): Fira Sans, ICPAC green bar and
-// hero, gold active states, navy ticker. Data colour scales are untouched.
+// navbar, gold active states. Data colour scales are untouched.
 // =============================================================================
 :root {
-  --icpac-green: #044930;      // navbar / hero
+  --icpac-green: #044930;      // navbar
   --icpac-green-2: #0a5c3d;
   --icpac-green-ui: #198754;   // buttons, links on white
   --icpac-gold: #fbc02d;       // active nav / chips on green
-  --icpac-navy-1: #0c1f3e;     // ticker
-  --icpac-navy-2: #17315f;
 
   // Dark surfaces (tooltips, primary buttons, step badges) follow the brand.
   --ink: #044930;
@@ -696,10 +636,8 @@ select,
 textarea { font-family: var(--ds-font); }
 
 // ── Navbar ──────────────────────────────────────────────────────────────────
-.sky,
 .scn-topbar { background: var(--icpac-green); }
 .topbar { background: var(--icpac-green); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-.sky .topbar__in,
 .topbar__in { padding-top: var(--ds-2); padding-bottom: var(--ds-2); min-height: 72px; }
 @media (min-width: 1600px) {
   .scn-topbar .topbar__in { max-width: var(--shell); }
@@ -757,105 +695,6 @@ textarea { font-family: var(--ds-font); }
   .topbar__link, .topbar__link.navitem { min-height: 34px; padding: 0 var(--ds-3); font-size: var(--ds-fs-xs); }
 }
 
-// ── Hero: centred title, lede, controls; navy ticker underneath ─────────────
-.sky {
-  background:
-    radial-gradient(90% 120% at 50% 0%, rgba(25, 135, 84, 0.35) 0%, rgba(4, 73, 48, 0) 60%),
-    linear-gradient(180deg, var(--icpac-green) 0%, #033a26 100%);
-}
-.sky--compact .hero--center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--ds-4);
-  padding-top: var(--ds-6, 24px);
-  padding-bottom: var(--ds-5);
-  .hero-title { max-width: 60rem; }
-  .sky__h1 { font-weight: 500; letter-spacing: 0; white-space: normal; font-size: clamp(1.5rem, 2.6vw, 2.25rem); }
-  .sky__h1-accent { color: var(--icpac-gold); }
-  .sky__lede { margin: var(--ds-2) auto 0; color: rgba(255, 255, 255, 0.86); font-size: var(--ds-fs-md); }
-}
-.hero-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ds-2);
-  width: 100%;
-  .dash-controlbar__row { justify-content: center; gap: var(--ds-3) var(--ds-5); }
-  // Stage note under the controls.
-  > :not(.dash-controlbar__row) {
-    margin: 0;
-    max-width: 70rem;
-    font-size: var(--ds-fs-sm);
-    color: rgba(255, 255, 255, 0.78);
-    font-style: normal;
-  }
-  .dash-control__label { color: rgba(255, 255, 255, 0.72); }
-  .dash-control__note { color: rgba(255, 255, 255, 0.78); }
-  // Chips on green: white at 10 %, gold when active.
-  .dash-seg__btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #fff;
-    border-radius: 999px;
-    box-shadow: none;
-    &:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.4); }
-    &.is-active { background: var(--icpac-gold); border-color: var(--icpac-gold); color: #333; box-shadow: none; }
-    &.is-active:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6); }
-    &:disabled { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.5); }
-  }
-  .dash-seg__meta,
-  .dash-seg__sub { color: rgba(255, 255, 255, 0.7); }
-  .dash-seg__btn.is-active .dash-seg__meta,
-  .dash-seg__btn.is-active .dash-seg__sub { color: #5a4a12; }
-  .dash-seg__step { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.3); color: #fff; }
-  .dash-seg__btn.is-active .dash-seg__step { background: var(--icpac-green); border-color: var(--icpac-green); color: #fff; }
-  .dash-seg__btn--flood { --hz: #8fb7ff; }
-  .dash-seg__btn--drought { --hz: #ff9b8a; }
-  .dash-seg__btn.is-active.dash-seg__btn--flood { --hz: #1d4fa0; }
-  .dash-seg__btn.is-active.dash-seg__btn--drought { --hz: #b9473b; }
-  // Date: white pill on green.
-  .dash-date__value {
-    background: #fff;
-    border-color: #fff;
-    color: var(--icpac-green);
-    border-radius: 999px;
-  }
-  .dash-date__icon { color: var(--icpac-green-ui); }
-  .dash-date__hint { color: rgba(255, 255, 255, 0.72); }
-  .dash-control--lead.is-inactive .dash-seg { opacity: 0.8; }
-  // Lead time lives in the hero at every width now.
-  .dash-control.dash-control--lead-fallback { display: flex; }
-}
-.hero-ticker {
-  position: relative;
-  z-index: 2;
-  background: linear-gradient(90deg, var(--icpac-navy-1), var(--icpac-navy-2));
-}
-.hero-ticker__in {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--ds-1) var(--ds-6);
-  max-width: var(--shell);
-  margin: 0 auto;
-  padding: var(--ds-2) 2rem;
-  list-style: none;
-  .ticker-value { color: #fff; font-size: var(--ds-fs-sm); }
-  .ticker-label { color: rgba(255, 255, 255, 0.7); font-size: var(--ds-fs-xs); }
-  .ticker-badge { background: var(--icpac-gold); box-shadow: 0 0 0 3px rgba(251, 192, 45, 0.25); }
-  @media (max-width: 640px) {
-    padding: var(--ds-2) 1rem;
-    gap: var(--ds-1) var(--ds-4);
-    .ticker-label { display: none; }
-  }
-}
-@media (max-width: 640px) {
-  .hero-controls .dash-control { width: 100%; justify-content: center; }
-  .hero-controls .dash-control__label { width: 100%; text-align: center; }
-}
-
 // ── On white: primary buttons and links in ICPAC green ─────────────────────
 .ds-btn--primary,
 .ds-btn.ds-btn--primary {
@@ -867,8 +706,7 @@ textarea { font-family: var(--ds-font); }
 
 // ── Navbar, Flood Watch layout: brand left, links centred, one centred column
 // (logo + stacked wordmark | HOME SCENARIOS ABOUT PARTNERS | balance space).
-.topbar .topbar__in,
-.sky .topbar__in {
+.topbar .topbar__in {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -886,8 +724,7 @@ textarea { font-family: var(--ds-font); }
 .topbar__link.navitem { min-height: 44px; padding: 0 var(--ds-5); font-size: 0.9375rem; }
 // Tablet / phone: brand on its own row, links centred under it.
 @media (max-width: 1023px) {
-  .topbar .topbar__in,
-  .sky .topbar__in {
+  .topbar .topbar__in {
     grid-template-columns: 1fr;
     justify-items: center;
     gap: var(--ds-2);
@@ -902,99 +739,15 @@ textarea { font-family: var(--ds-font); }
   .topbar__nav { gap: 6px; }
 }
 
-// ── Hero, final order and tabs (no pills) ──────────────────────────────────
-// Title → hazard tabs → stage tabs + date (+ lead) → lede → note → ticker.
-.sky--compact .hero--center {
-  gap: var(--ds-3);
-  .sky__lede { margin: var(--ds-1) auto 0; max-width: 60rem; }
-}
-.hero-note > * {
-  margin: 0;
-  font-size: var(--ds-fs-sm);
-  color: rgba(255, 255, 255, 0.72);
-  font-style: normal;
-}
-// Hazard: the first choice, a little larger than the stage tabs.
-.hero-hazard .dash-control__label,
-.hero-controls .dash-control--stage .dash-control__label {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap; // labelled, but the tabs speak for themselves
-}
-.hero-hazard,
-.hero-controls {
-  // Underlined tabs on the green: no boxes, no pills.
-  .dash-seg { gap: var(--ds-1) var(--ds-5); flex-wrap: wrap; justify-content: center; }
-  .dash-seg__btn {
-    min-height: 40px;
-    padding: var(--ds-1) 2px;
-    background: transparent;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    border-radius: 0;
-    box-shadow: none;
-    color: rgba(255, 255, 255, 0.78);
-    font-weight: 500;
-    &:hover:not(:disabled) { background: transparent; border-color: rgba(255, 255, 255, 0.45); color: #fff; }
-    &.is-active {
-      background: transparent;
-      border-color: var(--icpac-gold);
-      color: #fff;
-      font-weight: 700;
-      box-shadow: none;
-    }
-    &:focus-visible { box-shadow: 0 0 0 2px rgba(251, 192, 45, 0.7); border-radius: 2px; }
-    &.is-active:focus-visible { box-shadow: 0 0 0 2px rgba(251, 192, 45, 0.7); }
-    &:disabled { background: transparent; color: rgba(255, 255, 255, 0.45); }
-  }
-  .dash-seg__btn.is-active .dash-seg__meta,
-  .dash-seg__btn.is-active .dash-seg__sub { color: rgba(255, 255, 255, 0.8); }
-  .dash-seg__btn.is-active .dash-seg__step { background: var(--icpac-gold); border-color: var(--icpac-gold); color: #333; }
-  .dash-seg__btn--flood, .dash-seg__btn.is-active.dash-seg__btn--flood { --hz: #8fb7ff; }
-  .dash-seg__btn--drought, .dash-seg__btn.is-active.dash-seg__btn--drought { --hz: #ff9b8a; }
-}
-.hero-hazard .dash-seg__btn { font-size: var(--ds-fs-lg); min-height: 44px; }
-// Date: a square-cornered box, not a pill.
-.hero-controls .dash-date__value { border-radius: var(--ds-radius-xs, 4px); }
 // Phones: tabs stay text, two per row, centred.
-@media (max-width: 640px) {
-  .hero-hazard .dash-seg--hazard,
-  .hero-controls .dash-seg--stage { display: flex; width: auto; }
-  .hero-hazard .dash-seg__btn,
-  .hero-controls .dash-seg__btn { width: auto; }
-  .hero-hazard .dash-control { width: 100%; justify-content: center; }
-}
 
-// ── Hero left-aligned (as Flood Watch): same column and left edge as the
-// navbar's ICPAC logo; the ticker below stays centred.
-.sky--compact .hero.hero--center {
-  max-width: 87.5rem;
-  align-items: flex-start;
-  text-align: left;
-  .sky__lede { margin-left: 0; margin-right: 0; }
-}
-.hero-hazard,
-.hero-controls { width: 100%; }
-.hero-hazard .dash-seg,
-.hero-controls .dash-seg { justify-content: flex-start; }
-.hero-controls { align-items: flex-start; }
-.hero-controls .dash-controlbar__row { justify-content: flex-start; }
-.hero-hazard .dash-control { justify-content: flex-start; }
-@media (max-width: 640px) {
-  .hero-hazard .dash-control,
-  .hero-controls .dash-control { justify-content: flex-start; }
-  .hero-controls .dash-control__label { width: auto; text-align: left; }
-}
-
-// ── One page column for navbar, hero, ticker and console ───────────────────
+// ── One page column for the navbar and the console ─────────────────────────
 // Same max width and the same 2rem side padding, so the ICPAC logo, the title,
 // the controls and the console's left edge all line up (87.5rem; 120rem from
 // 1600px, where the four-pane console needs the room).
 :root { --page-w: 87.5rem; }
 @media (min-width: 1600px) { :root { --page-w: 120rem; } }
 .topbar .topbar__in,
-.sky .topbar__in,
-.sky--compact .hero.hero--center,
-.hero-ticker__in,
 .dash-shell.grid-container-widescreen {
   box-sizing: border-box;
   max-width: var(--page-w);
@@ -1005,126 +758,10 @@ textarea { font-family: var(--ds-font); }
 }
 @media (max-width: 1023px) {
   .topbar .topbar__in,
-  .sky .topbar__in,
-  .sky--compact .hero.hero--center,
-  .hero-ticker__in,
-  .dash-shell.grid-container-widescreen { padding-left: 1rem; padding-right: 1rem; }
+.dash-shell.grid-container-widescreen { padding-left: 1rem; padding-right: 1rem; }
 }
 // Scenario pages keep their narrower reading column under the same navbar.
 .scn-topbar .topbar__in { max-width: 87.5rem; }
-// Hazard descriptions readable on the green (were grey on green).
-.hero-hazard .dash-seg__meta { color: rgba(255, 255, 255, 0.72); font-size: var(--ds-fs-xs); }
-.hero-hazard .dash-seg__btn.is-active .dash-seg__meta { color: rgba(255, 255, 255, 0.9); }
-.sky--compact .hero.hero--center { padding-top: var(--ds-8, 32px); padding-bottom: var(--ds-6, 24px); }
-@media (max-width: 640px) { .sky--compact .hero.hero--center { padding-top: var(--ds-5); } }
-
-// ── Hero split: controls start under the title's "&" ───────────────────────
-// Row 1: "Continuous Risk Monitoring" | "& Assessment" (the h1 is a subgrid
-// across both columns). Row 2: lede + note | hazard, stage, date stacked.
-// Column 1 is as wide as the first half of the title; the lede does not size
-// it (inline-size containment), it wraps inside it.
-.sky--compact .hero.hero--split {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--ds-4);
-}
-.hero--split .hero-split__text { display: flex; flex-direction: column; gap: var(--ds-2); }
-.hero--split .hero-split__text .sky__lede { margin: 0; max-width: 46rem; }
-.hero--split .hero-note > * { margin: 0; }
-.hero-split__controls {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--ds-2);
-  min-width: 0;
-}
-// Stage, then date, then lead time: one per line.
-.hero-split__controls .hero-controls .dash-controlbar__row {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--ds-3);
-}
-.hero-split__controls .hero-hazard .dash-control,
-.hero-split__controls .hero-controls .dash-control { justify-content: flex-start; width: auto; }
-
-@media (min-width: 1024px) {
-  .sky--compact .hero.hero--split {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    column-gap: 0.3em;          // one word space between "Monitoring" and "&"
-    row-gap: var(--ds-4);
-    align-items: start;
-    font-size: clamp(1.5rem, 2.6vw, 2.25rem); // so 0.3em matches the title's space
-  }
-  .hero--split .hero-split__title {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: subgrid;
-    margin: 0;
-    font-size: 1em;
-    white-space: nowrap;
-  }
-  .hero--split .hero-split__a,
-  .hero--split .hero-split__b { display: block; }
-  .hero--split .hero-split__text {
-    grid-column: 1;
-    contain: inline-size;       // wraps to the title's first half, never widens it
-    padding-right: var(--ds-6);
-    font-size: 1rem;
-  }
-  .hero--split .hero-split__controls { grid-column: 2; font-size: 1rem; }
-}
-
-// =============================================================================
-// Hero, final: the live site's order with the ICPAC look and tabs.
-// Title + lede → navy strip (hazard tabs | coverage facts) → white control
-// card (stage tabs · date · lead time, then the description).
-// =============================================================================
-.sky--compact .hero.hero--plain {
-  box-sizing: border-box;
-  max-width: var(--page-w);
-  margin: 0 auto;
-  padding: var(--ds-6, 24px) 2rem var(--ds-5);
-  display: block;
-  text-align: left;
-  .sky__h1 { margin: 0; font-weight: 500; letter-spacing: 0; font-size: clamp(1.5rem, 2.6vw, 2.25rem); }
-  .sky__h1-accent { color: var(--icpac-gold); }
-  .sky__lede { margin: var(--ds-2) 0 0; max-width: 60rem; color: rgba(255, 255, 255, 0.86); font-size: var(--ds-fs-md); }
-  @media (max-width: 1023px) { padding-left: 1rem; padding-right: 1rem; }
-}
-.hero-rail { background: linear-gradient(90deg, var(--icpac-navy-1), var(--icpac-navy-2)); }
-.hero-rail__in {
-  box-sizing: border-box;
-  max-width: var(--page-w);
-  margin: 0 auto;
-  padding: var(--ds-1) 2rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-2) var(--ds-6);
-  @media (max-width: 1023px) { padding-left: 1rem; padding-right: 1rem; }
-}
-.hero-rail__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-1) var(--ds-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  .ticker-value { color: #fff; font-size: var(--ds-fs-sm); }
-  .ticker-label { color: rgba(255, 255, 255, 0.7); font-size: var(--ds-fs-xs); }
-  .ticker-badge { background: var(--icpac-gold); box-shadow: 0 0 0 3px rgba(251, 192, 45, 0.25); }
-  @media (max-width: 640px) { gap: var(--ds-1) var(--ds-4); .ticker-label { display: none; } }
-}
-// Hazard tabs on the navy strip: label shown, tabs underlined in gold.
-.hero-rail .hero-hazard .dash-control__label {
-  position: static; width: auto; height: auto; overflow: visible; clip: auto;
-  color: rgba(255, 255, 255, 0.7);
-}
-.hero-rail .hero-hazard { width: auto; }
-.hero-rail .hero-hazard .dash-seg__btn { font-size: var(--ds-fs-md); min-height: 44px; }
 
 // ── Control card (white): stage tabs underlined in ICPAC green ─────────────
 .dash-controlbar {
@@ -1170,305 +807,13 @@ textarea { font-family: var(--ds-font); }
   .dash-controlbar .dash-seg--stage .dash-seg__btn { width: auto; }
 }
 
-// =============================================================================
-// Hero panel: hazard · stage · date · lead time as equal labelled groups, all
-// in ICPAC green (no navy strip). Label above control, one shared baseline.
-// =============================================================================
-.hero-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--ds-3) var(--ds-8);
-}
-.hero-top__text { flex: 1 1 36rem; min-width: 0; }
-.hero-top__facts {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: var(--ds-1) var(--ds-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  .ticker-value { color: #fff; font-size: var(--ds-fs-sm); }
-  .ticker-label { color: rgba(255, 255, 255, 0.7); font-size: var(--ds-fs-xs); }
-  .ticker-badge { background: var(--icpac-gold); box-shadow: 0 0 0 3px rgba(251, 192, 45, 0.25); }
-  @media (max-width: 640px) {
-    display: flex; flex-wrap: wrap; gap: var(--ds-1) var(--ds-4);
-    .ticker-label { display: none; }
-  }
-}
-.hero-panel {
-  margin-top: var(--ds-5);
-  padding: var(--ds-3) var(--ds-5);
-  background: rgba(0, 0, 0, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--ds-radius, 8px);
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-3);
-  width: 100%;
-  box-sizing: border-box;
-}
-.hero-panel__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  row-gap: var(--ds-3);
-}
-// Each control: label on top, control under it; groups divided by hairlines.
-.hero-panel .hero-panel__row > .dash-control {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: var(--ds-1);
-  width: auto;
-  padding: 0 var(--ds-6);
-  border-left: 1px solid rgba(255, 255, 255, 0.16);
-  &:first-child { padding-left: 0; border-left: 0; }
-}
-.hero-panel .dash-control__label,
-.hero-panel .dash-control--stage .dash-control__label,
-.hero-panel .hero-hazard .dash-control__label {
-  position: static; width: auto; height: auto; overflow: visible; clip: auto;
-  font-size: var(--ds-fs-xs);
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.68);
-}
-.hero-panel .dash-seg { flex-wrap: nowrap; gap: var(--ds-5); justify-content: flex-start; }
-.hero-panel .dash-seg__btn { min-height: 40px; font-size: var(--ds-fs-md); }
-.hero-panel .dash-seg--lead .dash-seg__btn { font-size: var(--ds-fs-sm); min-width: 0; }
-.hero-panel .dash-seg--lead { gap: var(--ds-4); }
-.hero-panel .dash-seg__meta { color: rgba(255, 255, 255, 0.68); }
-.hero-panel .dash-seg__btn.is-active .dash-seg__meta { color: rgba(255, 255, 255, 0.9); }
-// Date: same height as the tabs; its hint moves to the note line.
-.hero-panel .dash-date__stack { gap: 0; }
-.hero-panel .dash-date__value { min-height: 40px; }
-.hero-panel .dash-date__hint { display: none; }
-.hero-panel .dash-control__note { flex-basis: auto; color: rgba(255, 255, 255, 0.72); font-size: var(--ds-fs-xs); }
-.hero-panel__note > * {
-  margin: 0;
-  padding-top: var(--ds-2);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: var(--ds-fs-sm);
-  color: rgba(255, 255, 255, 0.78);
-  font-style: normal;
-}
 // Tablet: groups wrap two per row; phone: one per row, no dividers.
-@media (max-width: 1023px) {
-  .hero-panel .hero-panel__row > .dash-control { padding: 0 var(--ds-4); }
-}
-@media (max-width: 640px) {
-  .hero-panel { padding: var(--ds-3); }
-  .hero-panel__row { flex-direction: column; }
-  .hero-panel .hero-panel__row > .dash-control {
-    width: 100%;
-    padding: 0;
-    border-left: 0;
-    & + .dash-control { padding-top: var(--ds-3); border-top: 1px solid rgba(255, 255, 255, 0.12); }
-  }
-  .hero-panel .dash-seg { flex-wrap: wrap; gap: var(--ds-1) var(--ds-4); }
-  .hero-panel .dash-seg--lead { display: flex; }
-}
-// Lead time (flood monitoring only): its own row under hazard · stage · date,
-// starting at the same left edge, so it never wraps mid-row with a stray divider.
-.hero-panel .hero-panel__row > .dash-control--lead {
-  flex-basis: 100%;
-  padding: var(--ds-3) 0 0;
-  border-left: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  flex-direction: row;
-  align-items: center;
-  gap: var(--ds-4);
-}
-.hero-panel .dash-control--lead .dash-control__label { min-width: 0; }
-@media (max-width: 640px) {
-  .hero-panel .hero-panel__row > .dash-control--lead { flex-direction: column; align-items: flex-start; gap: var(--ds-1); }
-}
-
-// ── Hero panel, stacked: Hazard / Stage / Time period (/ Lead time) ────────
-// One row each, labels in a fixed left column so every set of tabs starts at
-// the same x; hairlines between the rows.
-.hero-panel { max-width: 60rem; }
-.hero-panel .hero-panel__row { flex-direction: column; row-gap: 0; }
-.hero-panel .hero-panel__row > .dash-control,
-.hero-panel .hero-panel__row > .dash-control:first-child,
-.hero-panel .hero-panel__row > .dash-control--lead {
-  flex-basis: auto;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--ds-4);
-  width: 100%;
-  padding: var(--ds-2) 0;
-  border-left: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-.hero-panel .hero-panel__row > .dash-control:first-child { border-top: 0; padding-top: 0; }
-.hero-panel .hero-panel__row > .dash-control > .dash-control__label {
-  flex: 0 0 7.5rem;
-  margin: 0;
-}
-.hero-panel .dash-date__hint { display: inline; margin-left: var(--ds-3); color: rgba(255, 255, 255, 0.6); font-size: var(--ds-fs-xs); }
-.hero-panel .dash-date__stack { flex-direction: row; align-items: center; }
-@media (max-width: 640px) {
-  .hero-panel .hero-panel__row > .dash-control,
-  .hero-panel .hero-panel__row > .dash-control--lead { flex-direction: column; align-items: flex-start; gap: var(--ds-1); }
-  .hero-panel .hero-panel__row > .dash-control > .dash-control__label { flex-basis: auto; }
-  .hero-panel .dash-date__stack { flex-direction: column; align-items: flex-start; }
-  .hero-panel .dash-date__hint { margin-left: 0; }
-}
-@media (max-width: 640px) {
-  .hero-panel .dash-seg--hazard,
-  .hero-panel .dash-seg--stage { display: flex; width: auto; gap: var(--ds-1) var(--ds-4); }
-  .hero-panel .dash-seg--hazard .dash-seg__btn,
-  .hero-panel .dash-seg--stage .dash-seg__btn { flex-direction: row; width: auto; gap: var(--ds-2); }
-}
-
-// ── Hero panel: hero green throughout, indented toward the centre; facts as pills
-.hero-panel {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.18);
-  margin-left: clamp(0px, 6vw, 8rem);
-  width: auto;
-  max-width: 60rem;
-}
-@media (max-width: 1023px) { .hero-panel { margin-left: 0; } }
-.hero-top { align-items: center; }
-.hero-top__facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--ds-2);
-  max-width: 34rem;
-  .ticker-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px var(--ds-3);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    white-space: nowrap;
-  }
-  .ticker-badge { width: 7px; height: 7px; box-shadow: none; }
-  @media (max-width: 1023px) { justify-content: flex-start; max-width: none; }
-  @media (max-width: 640px) {
-    gap: var(--ds-1);
-    .ticker-item { padding: 3px var(--ds-2); }
-  }
-}
-
-// ── Coverage facts: a row of pills along the bottom of the hero ────────────
-.hero-pills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--ds-2) var(--ds-3);
-  margin: var(--ds-5) 0 0;
-  padding: var(--ds-4) 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  list-style: none;
-}
-.hero-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-2);
-  padding: 6px var(--ds-4);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-  font-size: var(--ds-fs-sm);
-  white-space: nowrap;
-  strong { font-weight: 600; }
-}
-.hero-pill__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--icpac-gold);
-  flex: none;
-}
-.hero-pill__label { color: rgba(255, 255, 255, 0.72); font-size: var(--ds-fs-xs); }
-@media (max-width: 640px) {
-  .hero-pills { justify-content: flex-start; gap: var(--ds-1) var(--ds-2); }
-  .hero-pill { padding: 4px var(--ds-3); }
-  .hero-pill__label { display: none; }
-}
-
-// ── Hero image (drought | flood) under the ICPAC green ─────────────────────
-// Green is near-solid behind the title and controls (left) and opens up to
-// the right so the image reads. WebP where supported, JPEG otherwise; the
-// plain green underneath is the fallback if the image does not load.
-.sky.sky--compact {
-  background-color: var(--icpac-green);
-  background-image:
-    linear-gradient(90deg, rgba(4, 73, 48, 0.96) 0%, rgba(4, 73, 48, 0.9) 38%, rgba(4, 73, 48, 0.62) 70%, rgba(4, 73, 48, 0.45) 100%),
-    url('/hero.jpg');
-  background-image:
-    linear-gradient(90deg, rgba(4, 73, 48, 0.96) 0%, rgba(4, 73, 48, 0.9) 38%, rgba(4, 73, 48, 0.62) 70%, rgba(4, 73, 48, 0.45) 100%),
-    image-set(url('/hero.webp') type('image/webp'), url('/hero.jpg') type('image/jpeg'));
-  background-size: cover, cover;
-  background-position: center, center 45%;
-  background-repeat: no-repeat;
-}
-// The navbar stays solid ICPAC green above the image.
-.sky .topbar { background: var(--icpac-green); }
-@media (max-width: 1023px) {
-  .sky.sky--compact {
-    background-image:
-      linear-gradient(180deg, rgba(4, 73, 48, 0.9) 0%, rgba(4, 73, 48, 0.86) 100%),
-      url('/hero.jpg');
-  }
-}
-
-// ── Hero image, clearer: lighter green wash; legibility moves to the text ───
-.sky.sky--compact {
-  background-image:
-    linear-gradient(90deg, rgba(4, 73, 48, 0.78) 0%, rgba(4, 73, 48, 0.5) 45%, rgba(4, 73, 48, 0.15) 100%),
-    url('/hero.jpg');
-  background-image:
-    linear-gradient(90deg, rgba(4, 73, 48, 0.78) 0%, rgba(4, 73, 48, 0.5) 45%, rgba(4, 73, 48, 0.15) 100%),
-    image-set(url('/hero.webp') type('image/webp'), url('/hero.jpg') type('image/jpeg'));
-  background-position: center, center 55%;
-}
-.sky--compact .hero--plain .sky__h1,
-.sky--compact .hero--plain .sky__lede { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); }
-// Panel and pills: a frosted green backing so they read over the image.
-.hero-panel {
-  background: rgba(3, 45, 30, 0.62);
-  border-color: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-.hero-pill {
-  background: rgba(3, 45, 30, 0.62);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-.hero-pills { border-top-color: transparent; }
-@media (max-width: 1023px) {
-  .sky.sky--compact {
-    background-image:
-      linear-gradient(180deg, rgba(4, 73, 48, 0.7) 0%, rgba(4, 73, 48, 0.6) 100%),
-      url('/hero.jpg');
-  }
-}
 
 // ── Hero content starts where the wordmark starts (right of the ICPAC logo):
 // logo 52px tall at 132:65 ≈ 105.6px wide, plus the brand gap (--ds-5, 20px).
 // Title, lede and the control panel share that left edge from 1024px up.
 :root { --brand-offset: calc(52px * 132 / 65 + var(--ds-5)); }
-@media (min-width: 1024px) {
-  .sky--compact .hero.hero--plain .hero-top,
-  .sky--compact .hero.hero--plain .hero-panel { margin-left: var(--brand-offset); }
-  .sky--compact .hero.hero--plain .hero-panel { max-width: 60rem; }
-}
 // The control panel keeps its own indent under the title (moved together).
-@media (min-width: 1024px) {
-  .sky--compact .hero.hero--plain .hero-panel {
-    margin-left: calc(var(--brand-offset) + clamp(0px, 6vw, 8rem));
-  }
-}
 
 // ── Navbar stays on screen while scrolling (dashboard and scenario pages) ───
 // Pinned to the top of the page above everything (maps, tooltips, the

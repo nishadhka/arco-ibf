@@ -21,7 +21,7 @@ The app is driven by URL parameters always reflected in the address bar:
 
 ```
 ?hazard=drought|flood
-&  stage=risk-knowledge | risk-monitoring | risk-decisions
+&  stage=risk-knowledge | risk-monitoring | storylines
 &  (month=YYYY-MM   for monthly calendars)
    (date=YYYY-MM-DD for daily calendars)
 ```
@@ -34,12 +34,22 @@ calendar mode — see the per-stage table below.
 
 ## Pipeline Stages
 
-The dashboard exposes **three pipeline stages**, navigated via the `PipelineChips`
-row (`app/components/dashboard/PipelineChips.tsx`). Stage IDs are the source of
-truth: `PipelineStage = 'risk-knowledge' | 'risk-monitoring' | 'risk-decisions'`
-(`app/types/pipeline.ts:3`). Each stage uses the same three UI layers — calendar
-heatmap, choropleth map, MDX content — wired to different data sources and date
-ranges.
+The dashboard exposes **three pipeline stages**, chosen from the navbar — Home,
+Risk Knowledge ▾ (Disaster events / Storylines / Scenarios), Monitor. The nav
+model is `app/components/shell/site-nav.ts`, rendered by `shell/TopBar.tsx`;
+each item is a link to `/?hazard=…&stage=…`, so the nav *sets* the query
+parameters rather than replacing them with routes, and every deep link keeps
+working. **Hazard is a toggle in the page header, not a nav item**: it is a
+filter on whatever mode is open.
+
+Stage IDs are the source of truth:
+`PipelineStage = 'risk-knowledge' | 'risk-monitoring' | 'storylines'`
+(`app/types/pipeline.ts`). `risk-decisions` was retired — its scenario entry
+moved into risk-knowledge — and `STAGE_ALIASES` still resolves the old name so
+shared links from before the change open where the content went. Risk Knowledge
+and Monitor use the same three UI layers — calendar heatmap, choropleth map, MDX
+content — wired to different data sources and date ranges; storylines has no
+calendar and uses a list plus a timeline instead.
 
 ### Risk Knowledge (`?stage=risk-knowledge`)
 
@@ -73,18 +83,29 @@ uses a 4-parent post-CDI BN keyed per init-month (`drought-bn-dag-YYYY-MM.json`)
 | Content | MDX | Fetched from `rm/` via `/api/mdx/raw/rm/{filename}` |
 | Boundary click | `BoundaryDagPanel` / `BoundaryDagPanelDrought` | Click any Admin1 region on the map to open its BN evidence + posterior DAG above the MDX panel |
 
-The DAG gate lives at `DisasterMap.tsx:32-33,96-97`, `BoundaryDagPanel.tsx:15`,
-and `BoundaryDagPanelDrought.tsx:28` — all check `stage === 'risk-monitoring'`.
+The `stage === 'risk-monitoring'` gate is spread across one file per panel and
+the line numbers drift every release — `grep -rn "risk-monitoring'" app/components
+app/lib` is the only reliable list. See `CLAUDE.md` in `cno-e4drr/devops/crma-api-cr`
+for which of the hits are gates and which are map keys.
 
-### Risk Decisions (`?stage=risk-decisions`)
+### Storylines (`?stage=storylines`)
 
-**Risk evaluation & impact-based decisions** — placeholder for the next iteration.
-The stage chip is wired and the URL routes correctly, but no decision-specific
-panels are mounted yet. Map + calendar fall through to the EM-DAT branch and
-will render blank until the decisions UI lands.
+**22 reconstructed forecast events** — 11 flood, 11 drought, 2016–2024, each with
+its forecasts, the observed atmosphere, observations and an epistemic verdict.
+No calendar: a date grid is the wrong index for something addressed by event, so
+the stage offers a list and a nine-year timeline, and the panels below read the
+selected event. Eleven of the 22 coincide with a Scenario Mode case and are
+cross-linked both ways.
 
-- **Calendar**: daily, 2026 only — uses `?date=YYYY-MM-DD`
-- **MDX source**: `gs://crma-mdx-store/rd/{dr|fl}-rd-YYYY-MM-DD.mdx` (10 drought + 10 flood stub files)
+- **Index**: `?event=<event_id>` (e.g. `som-flood-2023`), set by the list or the timeline
+- **API**: the six `/api/storylines/*` routes, GCS-primary
+
+### Risk Decisions — retired
+
+`risk-decisions` was a placeholder stage; its scenario entry moved into Risk
+Knowledge. `STAGE_ALIASES` maps the old name to `risk-knowledge`, so a shared
+`?stage=risk-decisions` link opens where the content went rather than falling
+back silently. The `rd/` MDX objects stay in the bucket, unread.
 
 ---
 
@@ -102,7 +123,7 @@ gs://crma-mdx-store/
 ├── rm/                            ← Risk Monitoring  (?stage=risk-monitoring)
 │   ├── dr-rm-YYYY-MM.mdx         (drought, monthly)
 │   └── fl-rm-YYYY-MM-DD.mdx      (flood, daily)
-├── rd/                            ← Risk Decisions   (?stage=risk-decisions)
+├── rd/                            ← retired stage; objects kept, no longer read
 │   ├── dr-rd-YYYY-MM-DD.mdx      (drought, daily — 2026)
 │   └── fl-rd-YYYY-MM-DD.mdx      (flood, daily — 2026)
 ├── parquet/
@@ -192,13 +213,16 @@ app/
 ├── config.ts                       # API_BASE_URL and path constants
 │
 ├── components/dashboard/
-│   ├── DashboardShell.tsx          # HazardChips + PipelineChips + stage layout
+│   ├── DashboardShell.tsx          # content header (.dash-head) + stage layout
 │   ├── DisasterCalendar.tsx        # D3 calendar heatmap (Layer 1)
 │   ├── DisasterMap.tsx             # D3 choropleth map (Layer 2)
 │   ├── MarkdownPanel.tsx           # MDX/markdown renderer (Layer 3)
 │   ├── HazardChips.tsx             # Hazard toggle — updates ?hazard=
-│   ├── PipelineChips.tsx           # Stage navigation — updates ?stage=
 │   └── StagePanels.tsx             # Stage-specific panel wrappers
+│
+├── components/shell/
+│   ├── TopBar.tsx                  # the bar + SiteNav (mode) + About / Partners
+│   └── site-nav.ts                 # nav model — labels and stageHref(); pure, tested
 │
 ├── store/providers/
 │   └── pipeline.tsx                # URL-synced context (hazard, stage, selectedMonth)
@@ -270,9 +294,9 @@ In local dev without `NEXT_PUBLIC_API_BASE_URL`, `next.config.js` rewrites
 Browser
   │
   ├─ Next.js crma-frontend (Cloud Run, public)
+  │     ├─ TopBar / SiteNav      → ?stage=risk-knowledge|risk-monitoring|storylines
   │     ├─ DashboardShell
   │     │    ├─ HazardChips        → ?hazard=drought|flood
-  │     │    ├─ PipelineChips      → ?stage=risk-knowledge|risk-monitoring|risk-decisions
   │     │    ├─ DisasterCalendar   (D3 heatmap)
   │     │    ├─ DisasterMap        (D3 choropleth, icpac_adm1v3.json)
   │     │    └─ MarkdownPanel      (MDX renderer)
@@ -307,9 +331,12 @@ Stage IDs and the date param used per stage come from `app/types/pipeline.ts`:
 /?hazard=drought&stage=risk-monitoring&month=1984-03
 /?hazard=flood&stage=risk-monitoring&date=2023-03-10
 
-# Risk Decisions — daily, 2026 (placeholder; no decisions panels mounted yet)
+# Storylines — 22 reconstructed events, 2016–2024
+/?hazard=flood&stage=storylines&event=som-flood-2023
+/?hazard=drought&stage=storylines&event=som-drought-2022
+
+# Retired: ?stage=risk-decisions still resolves, to risk-knowledge
 /?hazard=drought&stage=risk-decisions&date=2026-04-04
-/?hazard=flood&stage=risk-decisions&date=2026-09-18
 
 # Risk Monitoring with the BN DAG — click an Admin1 region to open the DAG above the MDX panel
 /?hazard=drought&stage=risk-monitoring&month=2026-04        # drought init-month → drought-bn-dag-2026-04.json

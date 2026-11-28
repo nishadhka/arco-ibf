@@ -4,10 +4,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchEmdatAdmin1Totals, type EmdatAdmin1Totals } from 'app/lib/api/emdat';
 import Link from 'next/link';
 import { PipelineProvider, usePipelineStore } from 'app/store/providers/pipeline';
-import { getCalendarConfig, type PipelineStage } from 'app/types/pipeline';
+import { getCalendarConfig } from 'app/types/pipeline';
 import { isMrInit } from 'app/lib/crma-mr-range';
-import { HeroBanner } from './HeroBanner';
-import { PipelineChips } from './PipelineChips';
+import { TopBar } from 'app/components/shell/TopBar';
+import { STAGE_GROUP, STAGE_LABEL } from 'app/components/shell/site-nav';
 import { WindowChips } from './WindowChips';
 import { WindowMapRow } from './WindowMapRow';
 import { DisasterCalendar } from './DisasterCalendar';
@@ -25,12 +25,6 @@ import { EventListPanel } from './EventListPanel';
 import { ScenarioTile, type ScenarioCard } from 'app/scenario/ScenarioBrowser';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-const STAGE_NAME: Record<PipelineStage, string> = {
-  'risk-knowledge': 'Risk Knowledge',
-  'risk-monitoring': 'Risk Monitoring',
-  storylines: 'Storylines',
-};
 
 /** "2026-02-04" -> "04 Feb 2026", "2026-02" -> "Feb 2026". String-only: no Date, no timezone. */
 function formatSelected(value: string): string {
@@ -79,24 +73,37 @@ function SelectedDate({ value, mode }: { value: string | null | undefined; mode:
 }
 
 /**
- * Current selection, shown in the console bar. Display only — every value is
- * read from the store; nothing here changes state.
+ * Current selection. Display only — every value is read from the store;
+ * nothing here changes state.
+ *
+ * The empty message names the control you would actually use, which depends on
+ * the stage: storylines has no calendar, so telling the reader to click a
+ * calendar cell there sends them looking for something that is not on the
+ * page. That is the same class of mistake as leaving "Monthly, 2016–2024"
+ * above a stage whose calendar had been removed.
  */
 function ConsoleSelection() {
-  const { hazard, stage, selectedMonth, selectedWindow, selectedBoundary, selectedEventKey } =
+  const { hazard, stage, selectedMonth, selectedWindow, selectedEventKey } =
     usePipelineStore();
   const lead = hazard === 'flood' && stage === 'risk-monitoring' && isMrInit(selectedMonth);
   const items: { k: string; v: string; mono?: boolean }[] = [];
   if (selectedMonth) items.push({ k: selectedMonth.length === 10 ? 'Date' : 'Month', v: formatSelected(selectedMonth) });
   if (lead && selectedWindow) items.push({ k: 'Lead', v: selectedWindow });
-  if (stage === 'risk-knowledge' && selectedEventKey) items.push({ k: 'Event', v: selectedEventKey, mono: true });
+  // An event is chosen at the two stages that offer a choice of one.
+  if ((stage === 'risk-knowledge' || stage === 'storylines') && selectedEventKey) {
+    items.push({ k: 'Event', v: selectedEventKey, mono: true });
+  }
   // Region is shown by name (with a clear ×) in the map header chip; a raw GID here duplicated it.
+  const empty =
+    stage === 'storylines'
+      ? 'Nothing selected. Pick an event from the list or the timeline'
+      : 'Nothing selected. Click a calendar cell, then a region on the map';
 
   return (
     <div className='dash-console__sel'>
       <span className='ds-visually-hidden'>Current selection:</span>
       {items.length === 0 ? (
-        <span className='dash-console__sel-empty'>Nothing selected. Click a calendar cell, then a region on the map</span>
+        <span className='dash-console__sel-empty'>{empty}</span>
       ) : (
         items.map((it) => (
           <span key={it.k} className='ds-badge dash-console__chip'>
@@ -283,50 +290,47 @@ function DashboardContent({ scenarios }: { scenarios: ScenarioCard[] }) {
   const isRK = stage === 'risk-knowledge';
   const isSL = stage === 'storylines';
   const isRM = stage === 'risk-monitoring';
-  const hazardName = hazard === 'drought' ? 'Drought' : 'Flood';
-  const period = `${calendarConfig.mode === 'daily' ? 'Daily' : 'Monthly'}, ${
-    calendarConfig.startYear === calendarConfig.endYear
-      ? calendarConfig.startYear
-      : `${calendarConfig.startYear}–${calendarConfig.endYear}`
-  }`;
 
   return (
     <>
-    {/* Hero (ICPAC look): title and lede, then one control panel in which
-        hazard, stage, date and lead time (flood monitoring) line up as equal
-        labelled groups, with the stage's one-line description under it. */}
-    <HeroBanner
-      controls={
-        <div className='hero-panel__row'>
+    {/* The navbar carries the mode (Home / Risk Knowledge ▾ / Monitor); it is
+        sticky, which is why it sits outside the content shell. The hero band
+        that used to stand between it and the data is gone: it was a title, a
+        lede and four standing facts, none of which were controls, and it cost
+        the operational view the top of the first screen. */}
+    <div className='app-topbar'>
+      <TopBar />
+    </div>
+    <div className='pipeline-shell grid-container-widescreen dash-shell dash-shell--wide'>
+
+      {/* Content header: which mode is open, one line on what it shows, and
+          the hazard toggle. Hazard is a filter on whatever mode is open — not
+          a destination — so it stays visible here rather than being nested
+          under each nav item. The stage title comes from the same map the nav
+          labels come from, so the menu item and the page cannot disagree. */}
+      <header className='dash-head'>
+        <div className='dash-head__text'>
+          <p className='ds-eyebrow'>{STAGE_GROUP[stage]}</p>
+          <h1 className='dash-head__title'>{STAGE_LABEL[stage]}</h1>
+          <StagePanels />
+        </div>
+        <div className='dash-head__controls'>
           <HazardChips />
-          <PipelineChips />
-          <SelectedDate value={selectedMonth} mode={calendarConfig.mode} />
+          {/* No date control where there is no calendar to pick one in. */}
+          {!isSL && <SelectedDate value={selectedMonth} mode={calendarConfig.mode} />}
           {/* Renders null outside flood risk-monitoring. */}
           <WindowChips />
         </div>
-      }
-      note={<StagePanels />}
-    />
-    <div className='pipeline-shell grid-container-widescreen dash-shell dash-shell--wide'>
-
-      {/* Operational console: calendar + map in ONE card under a shared bar.
-          Side by side from 1024px; stacked (map second) below. */}
-      <section className='ds-card dash-console' aria-labelledby='dash-console-title'>
-        <header className='dash-console__bar'>
-          <div className='dash-console__head'>
-            <p className='ds-eyebrow'>
-              {/* `period` is the CALENDAR's year range, so it is meaningless
-                  where there is no calendar. Storylines names its own extent
-                  instead of borrowing one. */}
-              {hazardName} · {STAGE_NAME[stage]}
-              {isSL ? ' · 22 events, 2016–2024' : ` · ${period}`}
-            </p>
-            <h2 className='ds-card__title' id='dash-console-title'>
-              {isSL ? 'Events' : 'Calendar & map'}
-            </h2>
-          </div>
+        <div className='dash-head__sel'>
           <ConsoleSelection />
-        </header>
+        </div>
+      </header>
+
+      {/* Operational console: calendar + map in ONE card. The bar that used to
+          head it repeated the hazard and the stage — both of which the header
+          above now states once — and titled the card "Calendar & map", which
+          was wrong at any stage without a calendar. */}
+      <section className='ds-card dash-console' aria-label={`${STAGE_LABEL[stage]} console`}>
         {/* Four panes in reading order, one row on wide screens (stacked in
             task order on phones; see _ui-palette.scss "quad"):
             Risk Knowledge: the month's EM-DAT disasters | calendar | the

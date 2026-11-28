@@ -5,11 +5,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 import { DagModal } from './DagModal';
 import { StorylineDag } from './StorylineDag';
+import { StorylineEvidence } from './StorylineEvidence';
 import { StorylineMap } from './StorylineMap';
 import {
   ERA5_BADGE,
   fetchStorylineDag,
   fetchStorylineEventNarrative,
+  fetchStorylineFacts,
   fetchStorylineIndex,
   fetchStorylineNarrative,
   isNeutralVerdict,
@@ -67,6 +69,7 @@ export function StorylineEventPanel() {
   const [win, setWin] = useState<string | null>(null);
   const [basin, setBasin] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<string | null>(null);
+  const [facts, setFacts] = useState<Record<string, unknown> | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   const on = stage === 'storylines' && !!selectedEventKey;
@@ -80,6 +83,13 @@ export function StorylineEventPanel() {
     setMd('');
     setWin(null);
     setBasin(null);
+    setFacts(null);
+    // Facts carry the numbers the narrative cites, and the drought comparison
+    // reads its dekadal hit count from them. Tolerated as a failure: it is one
+    // bar of one view, not the page.
+    fetchStorylineFacts(selectedEventKey)
+      .then((f) => !dead && setFacts(f))
+      .catch(() => undefined);
     Promise.all([
       fetchStorylineIndex(),
       fetchStorylineDag(selectedEventKey),
@@ -229,6 +239,12 @@ export function StorylineEventPanel() {
           </p>
         </>
       )}
+
+      {/* The two evidence views: the dekad strip, and the observed atmosphere
+          against the forecast. Below the graph because they answer a different
+          question — not "what did the network believe" but "was it right, and
+          was it right for the right reason". */}
+      {dag && <StorylineEvidence dag={dag} facts={facts} />}
 
       {/* Storylines table */}
       {dag?.storylines?.length ? (

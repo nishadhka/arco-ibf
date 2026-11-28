@@ -183,7 +183,15 @@ export interface StorylineDagResponse {
   /** `verdict` here is identical to the index's — checked on six events, so
    *  there is no cleaner field hiding in the DAG. `facts` names a REPO path;
    *  use `/api/storylines/facts/{event_id}` instead. */
-  epistemic: { verdict: string; facts?: string; narrative?: string };
+  epistemic: {
+    verdict: string;
+    /** One sentence, e.g. "forecast caught it; not explained by the
+     *  large-scale state (local / mesoscale processes)". The headline reading
+     *  of the event, and the caption the evidence views lead with. */
+    reading?: string;
+    facts?: string;
+    narrative?: string;
+  };
   storylines: StorylineEntry[];
   storyline_flags?: string[];
 }

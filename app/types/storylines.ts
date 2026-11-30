@@ -1,5 +1,7 @@
 /**
- * The 22 reconstructed forecast events — 11 flood, 11 drought.
+ * The storyline events: 22 historical reconstructions (11 flood, 11 drought)
+ * plus the operational track, which grows. Derive counts from the index —
+ * `track` says which corpus an event belongs to.
  *
  * Mirrored into `gs://crma-mdx-store/storylines/` and served by the five
  * `/api/storylines/*` routes. Three differences from the operational
@@ -12,7 +14,7 @@
  *     `s2s_d10`, `mr_D1` … `mr_D8-10`), six or seven for a drought — spanning
  *     three forecast systems with different skill. NOT `CRMA_MR_WINDOWS`, and
  *     not comparable along its own length.
- *  3. **`verdict` is free text.** 14 distinct strings across the 22 events, 11
+ *  3. **`verdict` is free text.** 14 distinct strings across the 22 historical events, 11
  *     appearing exactly once, including "ambiguous: none warranted" and "local
  *     deficit (Karamoja)". Render it verbatim as a label. Do NOT derive a
  *     colour or an ordering from it until the producer emits a closed
@@ -67,10 +69,26 @@ export interface StorylineDates {
   dekads?: string[];
 }
 
+/**
+ * Which corpus an event belongs to.
+ *
+ * `historical` is the 22 reconstructions. `operational` is a recent event
+ * built from the forecasts that were actually issued at the time, in the same
+ * format — the first is `ken-flood-2026`, the Nairobi River flash flood of
+ * 6–7 March 2026.
+ *
+ * Optional because the field did not exist before 2026-11-29 and a cached or
+ * mirrored index may predate it. **Absent means historical**, which is why
+ * `isOperational` tests for the value rather than for the field.
+ */
+export type StorylineTrack = 'historical' | 'operational';
+
 export interface StorylineIndexEntry {
   event_id: string;
   hazard: StorylineHazard;
   iso: string;
+  /** See `StorylineTrack`. Absent on an index published before 2026-11-29. */
+  track?: StorylineTrack;
   /** e.g. "Somalia, Oct–Dec 2023 flood". */
   label: string;
   /** Free text — see the note above. Label only; use `verdictRank`. */

@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
-  ERA5_BADGE, byCountryThenHazard, fetchStorylineIndex, isNeutralVerdict, verdictRank,
+  ERA5_BADGE, byCountryThenHazard, fetchStorylineIndex, isNeutralVerdict, isOperational,
+  verdictRank,
 } from 'app/lib/storylines';
 import type { StorylineIndexEntry } from 'app/types/storylines';
 import { usePipelineStore } from 'app/store/providers/pipeline';
@@ -44,6 +45,7 @@ export function StorylineList() {
     () => events.filter((e) => e.hazard === hazard).sort(byCountryThenHazard),
     [events, hazard],
   );
+  const nOp = useMemo(() => shown.filter(isOperational).length, [shown]);
 
   /**
    * Keep the selected event in view.
@@ -71,6 +73,7 @@ export function StorylineList() {
         <div>
           <p className='eyebrow' style={{ margin: 0 }}>
             Storylines · {shown.length} {hazard} of {events.length}
+            {nOp > 0 && ` · ${nOp} operational`}
           </p>
           <h3 style={{ margin: 0, fontSize: '0.95rem' }}>Pick a {hazard} event</h3>
         </div>
@@ -85,6 +88,7 @@ export function StorylineList() {
           const sel = selectedEventKey === e.event_id;
           const neutral = isNeutralVerdict(e.verdict);
           const r = verdictRank(e.verdict);
+          const op = isOperational(e);
           return (
             <li key={e.event_id} style={{ minWidth: 0 }}>
               <button type='button'
@@ -100,6 +104,14 @@ export function StorylineList() {
                 }}>
                 <span style={{ fontSize: '0.76rem', color: '#111827', fontWeight: sel ? 700 : 400 }}>
                   {e.label}
+                  {/* The operational track, named rather than only outlined:
+                      the timeline can show it as an outline because it has a
+                      legend, a list row has neither. */}
+                  {op && (
+                    <span className='sl-badge sl-badge--op' title='Built from the forecasts as issued, not reconstructed after the fact'>
+                      operational
+                    </span>
+                  )}
                 </span>
                 <br />
                 <span style={{ fontSize: '0.64rem' }}>

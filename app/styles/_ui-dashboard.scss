@@ -518,3 +518,16 @@
   letter-spacing: 0.04em;
   text-transform: capitalize;
 }
+
+// The operational track, in a list row. Smaller than the storyline card's
+// hazard badge and set in the text flow, so it reads as a qualifier on the
+// event name rather than as a second heading.
+.sl-badge--op {
+  margin-left: var(--ds-1);
+  padding: 0 4px;
+  font-size: 0.6rem;
+  font-weight: var(--ds-fw-semibold);
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+}

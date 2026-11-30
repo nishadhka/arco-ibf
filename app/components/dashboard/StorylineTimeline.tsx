@@ -9,6 +9,7 @@ import {
   byCountryThenHazard,
   fetchStorylineIndex,
   isNeutralVerdict,
+  isOperational,
   verdictRank,
 } from 'app/lib/storylines';
 import type { StorylineIndexEntry } from 'app/types/storylines';
@@ -18,7 +19,7 @@ import { usePipelineStore } from 'app/store/providers/pipeline';
  * The storylines on one time axis — **one hazard at a time**, one row per
  * country, chosen by the hazard toggle.
  *
- * It drew all 22 at once, eleven countries each split into a flood row and a
+ * It drew all of them at once, eleven countries each split into a flood row and a
  * drought row. Twenty-two rows of 13px put the two hazards' ramps side by side
  * in one picture, which is exactly the comparison the colour is NOT making:
  * the ramps encode the strength of an epistemic verdict within a hazard, and
@@ -27,9 +28,9 @@ import { usePipelineStore } from 'app/store/providers/pipeline';
  * a single row, and makes the toggle do something.
  *
  * **One request, no DAG fetches.** Everything drawn here comes from
- * `/api/storylines/index` (30 KB): the period, the focus, the forecast issue
- * dates and, for droughts, the dekads. The DAGs are ~40-55 KB each and 22 of
- * them would be a megabyte to draw a bar chart.
+ * `/api/storylines/index` (~32 KB): the period, the focus, the forecast issue
+ * dates and, for droughts, the dekads. The DAGs are ~20-100 KB each and
+ * fetching every one of them would be megabytes to draw a bar chart.
  *
  * Colour is `verdict`, through `verdictRank` — an explicit lookup, never a
  * prefix match. Verdicts that say no judgement is supported ("none warranted",
@@ -104,8 +105,16 @@ export function StorylineTimeline() {
         .scaleUtc()
         // Fixed domain, not data-derived: the axis should not shift when the
         // producer adds an event, and a reader comparing two visits needs the
-        // same ruler. 2016-01 .. 2024-12 covers the corpus with room.
-        .domain([new Date('2016-01-01'), new Date('2024-12-31')])
+        // same ruler.
+        //
+        // It ended at 2024-12 for the 22 historical events, which put the
+        // first operational storyline (`ken-flood-2026`, March 2026) past the
+        // right edge — drawn, off the chart, invisible. The producer's
+        // walkthrough says 2016 to 2026 for exactly this reason. Extend the
+        // END when the operational track passes it; a fixed domain is only
+        // safe while it contains the data, so this is the one number here that
+        // has to be checked against the index rather than trusted.
+        .domain([new Date('2016-01-01'), new Date('2026-12-31')])
         .range([PAD_L, Math.max(MIN_W, width) - PAD_R]),
     [width],
   );
@@ -148,7 +157,7 @@ export function StorylineTimeline() {
         <svg width={svgW} height={height} role='img'
           aria-label={`Timeline of ${shown.length} ${hazard} storyline events by country`}>
           {/* year gridlines */}
-          {d3.utcYear.range(new Date('2016-01-01'), new Date('2025-01-01')).map((t) => (
+          {d3.utcYear.range(new Date('2016-01-01'), new Date('2027-01-01')).map((t) => (
             <g key={+t}>
               <line x1={x(t)} x2={x(t)} y1={PAD_T - 6} y2={height - 20}
                 stroke='#e5e7eb' strokeWidth={1} />
@@ -170,6 +179,7 @@ export function StorylineTimeline() {
             const y = rowY(e);
             const c = colourOf(e);
             const sel = selectedEventKey === e.event_id;
+            const op = isOperational(e);
             return (
               <g key={e.event_id}
                 style={{ cursor: 'pointer' }}
@@ -189,11 +199,24 @@ export function StorylineTimeline() {
                   <line key={k} x1={d(k)} x2={d(k)} y1={y + 2} y2={y + 10}
                     stroke={c} strokeWidth={0.5} opacity={0.35} />
                 ))}
-                {/* focus — thick */}
+                {/* focus — thick. Operational storylines are OUTLINED rather
+                    than filled (the producer's walkthrough asks for exactly
+                    this): they are built from the forecasts that were actually
+                    issued, not reconstructed after the fact, and that is a
+                    different kind of claim. Outline, not a different hue, so
+                    the verdict ramp still reads as the verdict ramp. */}
                 <rect x={d(e.dates.focus.start)} y={y + 1}
-                  width={Math.max(2, d(e.dates.focus.end) - d(e.dates.focus.start))}
-                  height={ROW_H - 4} rx={1.5} fill={c}
-                  stroke={sel ? '#111827' : 'none'} strokeWidth={sel ? 1.4 : 0}
+                  // 4px minimum when outlined, 2px when filled. A flood focus
+                  // is a 15-day spell, which is ~2.4px on an eleven-year axis
+                  // — and a 2px rect with a 1.2px stroke is all stroke, so the
+                  // outline that is supposed to mark it operational reads as
+                  // an ordinary thin bar. The list says the word anyway; this
+                  // is so the chart does not quietly disagree with it.
+                  width={Math.max(op ? 4 : 2, d(e.dates.focus.end) - d(e.dates.focus.start))}
+                  height={ROW_H - 4} rx={1.5}
+                  fill={op ? '#ffffff' : c}
+                  stroke={sel ? '#111827' : op ? c : 'none'}
+                  strokeWidth={sel ? 1.4 : op ? 1.2 : 0}
                   onMouseEnter={() => setHover({ e, x: d(e.dates.focus.start), y })} />
                 {/* forecast issue dates */}
                 {Object.entries(e.dates.inits ?? {}).map(([k, v]) => (
@@ -220,6 +243,9 @@ export function StorylineTimeline() {
             boxShadow: '0 2px 8px rgba(0,0,0,0.1)', pointerEvents: 'none', zIndex: 5,
           }}>
             <div style={{ fontWeight: 700, color: '#111827' }}>{hover.e.label}</div>
+            {isOperational(hover.e) && (
+              <div style={{ color: '#6b7280' }}>operational — forecasts as issued</div>
+            )}
             <div style={{ color: '#374151' }}>
               focus {hover.e.dates.focus.start} → {hover.e.dates.focus.end}
               {hover.e.dates.focus.name ? ` · ${hover.e.dates.focus.name}` : ''}
@@ -250,6 +276,11 @@ export function StorylineTimeline() {
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
           <span style={{ width: 9, height: 9, borderRadius: 2, background: NEUTRAL }} />
           none warranted / ambiguous
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+          <span style={{ width: 9, height: 9, borderRadius: 2, background: '#fff',
+            border: `1.2px solid ${hazard === 'flood' ? FLOOD_RAMP[3] : DROUGHT_RAMP[3]}` }} />
+          operational (forecasts as issued)
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
           <svg width='10' height='10'><circle cx='5' cy='5' r='2.1' fill='#0d9488' /></svg>

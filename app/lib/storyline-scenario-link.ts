@@ -1,5 +1,5 @@
 /**
- * The 11 storyline events that have an authored scenario, and nothing else.
+ * The storyline events that have an authored scenario, and nothing else.
  *
  * Storylines and scenarios are **separate artefacts and stay separate**: a
  * storyline is a generated reconstruction with ensemble members and an
@@ -8,11 +8,18 @@
  * quiz, the decision framing and what to reveal in which round are pedagogy,
  * not data.
  *
- * They do overlap, and only halfway. Of 23 scenarios and 22 storyline events,
- * **11 share a country, hazard and year**; 12 scenarios have no storyline
- * (including `nairobi_flood_2026` and the three 2024 cases) and 11 storylines
- * have no scenario. So this is a cross-link, not a join: it offers the
- * companion where one exists and says nothing where it does not.
+ * They do overlap, and only partly. **12 pairs share a country, hazard and
+ * year**; the rest of the scenarios have no storyline and the rest of the
+ * storylines have no scenario. So this is a cross-link, not a join: it offers
+ * the companion where one exists and says nothing where it does not.
+ *
+ * The 12th arrived with the operational track on 2026-11-29:
+ * `ken-flood-2026` is the same Nairobi River flash flood of 6–7 March 2026
+ * that `nairobi_flood_2026` teaches — this file's own comment used to name
+ * that scenario as one with *no* storyline, which it no longer is. It is also
+ * the only flood scenario authored inside the medium-range range, so it is now
+ * the one event reachable as a storyline, as a scenario, and on the live
+ * monitoring feed.
  *
  * The table is GENERATED from both sides and verified, not hand-typed — the
  * match is on (country, hazard, year) parsed from each scenario's `event_id`
@@ -32,6 +39,7 @@ const PAIRS: Record<string, ScenarioCompanion> = {
   'eri-drought-2021': { scenarioId: 'eritrea_highlands_drought_2021', scenarioTitle: 'Eritrea Central Highlands drought · 2021-2023' },
   'eth-drought-2021': { scenarioId: 'ethiopia_blue_nile_drought_2021', scenarioTitle: 'Ethiopia Blue Nile Headwaters drought · 2021-2022' },
   'ken-flood-2024': { scenarioId: 'kenya_nairobi_flood_2024', scenarioTitle: 'Kenya Nairobi floods · April 2024' },
+  'ken-flood-2026': { scenarioId: 'nairobi_flood_2026', scenarioTitle: 'Nairobi River flash flood · March 2026' },
   'rwa-drought-2016': { scenarioId: 'rwanda_akagera_drought_2016', scenarioTitle: 'Rwanda Eastern Province (Akagera) drought · 2016-2017' },
   'rwa-flood-2023': { scenarioId: 'rwanda_flood_2023', scenarioTitle: 'Rwanda floods / landslides · May 2023' },
   'som-flood-2023': { scenarioId: 'somalia_flood_2023', scenarioTitle: 'Somalia Deyr floods · 2023' },

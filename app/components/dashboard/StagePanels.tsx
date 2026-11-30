@@ -29,7 +29,12 @@ function describe(stage: PipelineStage, hazard: string, range: string): string {
       // The epistemic verdict is the point of these events, and it is per
       // event rather than per hazard, so the panel names what the stage is
       // instead of summarising a judgement it cannot summarise.
-      return `22 reconstructed events (11 flood, 11 drought) with their forecasts, the observed atmosphere, observations and an epistemic verdict. Pick one from the list or the timeline; each carries 4-5 storylines chosen by rule from the ensemble.`;
+      // No counts. It said "22 reconstructed events (11 flood, 11 drought)"
+      // and the producer published a 23rd on 2026-11-29 — an operational
+      // storyline, which makes it 12 floods. The list and the timeline both
+      // count what the index actually returned; a number in this string can
+      // only ever disagree with them.
+      return `Reconstructed forecast events, and recent ones built from the forecasts as issued, with the observed atmosphere, observations and an epistemic verdict. Pick one from the list or the timeline.`;
   }
 }
 

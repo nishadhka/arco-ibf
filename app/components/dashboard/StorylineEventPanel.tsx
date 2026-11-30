@@ -16,6 +16,7 @@ import {
   fetchStorylineIndex,
   fetchStorylineNarrative,
   isNeutralVerdict,
+  isOperational,
   verdictRank,
 } from 'app/lib/storylines';
 import type {
@@ -162,6 +163,15 @@ export function StorylineEventPanel() {
           <p className='eyebrow' style={{ margin: 0, display: 'flex', gap: 6,
             alignItems: 'center', flexWrap: 'wrap' }}>
             {entry && <span className='sl-badge'>{entry.hazard}</span>}
+            {/* Operational events are built from the forecasts that were
+                actually issued, not reconstructed after the fact. The reader
+                has to know which they are looking at before reading a lead
+                time as foreknowledge. */}
+            {entry && isOperational(entry) && (
+              <span className='sl-badge' title='Built from the forecasts as issued, not reconstructed after the fact'>
+                operational
+              </span>
+            )}
             {when && <span>{when}</span>}
             <code style={{ fontSize: '0.68rem', textTransform: 'none', letterSpacing: 0 }}>
               {selectedEventKey}

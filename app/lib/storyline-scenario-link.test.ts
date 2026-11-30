@@ -23,12 +23,19 @@ const PAIRED = [
   'bdi-drought-2021', 'dji-drought-2022', 'dji-flood-2019', 'eri-drought-2021',
   'eth-drought-2021', 'ken-flood-2024', 'rwa-drought-2016', 'rwa-flood-2023',
   'som-flood-2023', 'sdn-drought-2022', 'uga-drought-2022',
+  // The 12th, with the operational track (2026-11-29): `ken-flood-2026` is
+  // the same Nairobi River flash flood of 6-7 March 2026 that
+  // `nairobi_flood_2026` teaches.
+  'ken-flood-2026',
 ];
 
 describe('storyline <-> scenario cross-link', () => {
-  it('links exactly the 11 events that have an authored scenario', () => {
-    const linked = PAIRED.filter((e) => scenarioForStoryline(e));
-    expect(linked).toHaveLength(11);
+  it('links every event that has an authored scenario, and only those', () => {
+    // Both directions, so a pair added on one side only fails here. The count
+    // is PAIRED's own length rather than a literal: it was `11`, the producer
+    // published a 12th, and a literal would have had to be found and changed
+    // by hand to notice.
+    expect(PAIRED.filter((e) => scenarioForStoryline(e))).toHaveLength(PAIRED.length);
   });
 
   it('every scenario it names exists on disk', () => {
@@ -57,7 +64,7 @@ describe('storyline <-> scenario cross-link', () => {
   });
 
   it('says nothing for an event with no scenario, rather than guessing', () => {
-    // These 11 storylines have no authored scenario; the panel must show no
+    // These storylines have no authored scenario; the panel must show no
     // button rather than linking to a near-miss.
     for (const e of ['bdi-flood-2023', 'ken-drought-2022', 'som-drought-2022',
       'tza-flood-2023', 'ssd-flood-2024']) {

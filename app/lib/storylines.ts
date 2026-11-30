@@ -1,5 +1,6 @@
 /**
- * Typed client for the 22 storyline events.
+ * Typed client for the storyline events — 22 historical, plus the
+ * operational track.
  *
  * Six routes, all read-only, all proxied through `apiFetch`. The backend reads
  * the GCS mirror (`gs://crma-mdx-store/storylines/`) by default.
@@ -39,7 +40,7 @@ export const fetchStorylineBasins = () =>
 
 // ── verdict → colour rank ───────────────────────────────────────────────────
 /**
- * `verdict` is free text: 14 distinct strings across 22 events, 11 appearing
+ * `verdict` is free text: 14 distinct strings across the 22 historical events, 11 appearing
  * exactly once. So this is an explicit lookup with an explicit fallback, not a
  * prefix match on prose — prefix-matching is how a careful
  * "high (obs), low (forecast)" becomes a confident single colour.
@@ -100,3 +101,16 @@ export function byCountryThenHazard(a: StorylineIndexEntry, b: StorylineIndexEnt
     a.dates.period.start.localeCompare(b.dates.period.start)
   );
 }
+
+
+/**
+ * Whether an event is an operational storyline rather than one of the 22
+ * historical reconstructions.
+ *
+ * Tests for the VALUE, not for the field: `track` did not exist before
+ * 2026-11-29, so a mirrored or cached index can be missing it entirely, and
+ * absent means historical. A `!== 'historical'` test would have called every
+ * event in an older index operational.
+ */
+export const isOperational = (e: { track?: string }): boolean =>
+  e.track === 'operational';

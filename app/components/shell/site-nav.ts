@@ -106,7 +106,9 @@ export function siteNav(hazard?: DisasterType | null): NavEntry[] {
           label: STAGE_LABEL.storylines,
           href: stageHref('storylines', hz),
           stage: 'storylines',
-          hint: '22 reconstructed events, 2016–2024',
+          // No count and no end year: the operational track grows, and both
+          // went stale the first time the producer added to it.
+          hint: 'Reconstructed and operational events',
         },
         {
           id: 'rk-scenarios',

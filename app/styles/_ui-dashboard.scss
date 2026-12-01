@@ -207,14 +207,29 @@
 // controls) and the console's own bar, which repeated the hazard and stage.
 // Hazard lives here rather than in the nav: it is a filter on whatever mode is
 // open, so it has to stay visible and one click away from anywhere.
+// Flex with wrap, NOT a two-column grid.
+//
+// It was `grid-template-columns: minmax(0, 1fr) auto`, and at flood
+// Monitoring the controls column holds three groups — Hazard (two buttons
+// carrying meta text), Time period, and Lead time's FIVE buttons at
+// `min-width: 4.25rem` each. That is ~900px of min-content in an `auto`
+// track, and `minmax(0, 1fr)` surrenders every pixel of it: on a 1366px
+// laptop the title and the stage description were squeezed into ~400px hard
+// against the left edge while the controls sat far right. Risk Knowledge has
+// two groups and looked fine, which is why it only showed up on Monitoring.
+//
+// `flex: 1 1 30rem` on the text gives it a floor instead. While both fit, the
+// text grows and pushes the controls to the right edge as before; when they
+// cannot both fit, the controls wrap to their own row and start at the left,
+// aligned with the title. Same pattern as `.dash-decisions__text` below.
 .dash-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--ds-2) var(--ds-6);
   padding: var(--ds-4) 0 var(--ds-3);
 }
-.dash-head__text { min-width: 0; }
+.dash-head__text { flex: 1 1 30rem; min-width: 0; }
 .dash-head__text .ds-eyebrow { margin: 0 0 2px; }
 .dash-head__title {
   margin: 0 0 var(--ds-1);
@@ -224,24 +239,33 @@
   color: var(--ds-text);
 }
 .dash-head__controls {
+  // `0 1 auto`: content-sized, free to shrink, never stretched. With
+  // `justify-content: flex-start` the groups line up under the title when the
+  // row wraps — `flex-end` left them floating against the right edge on a row
+  // of their own, which is where the old grid put them.
+  flex: 0 1 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: var(--ds-2) var(--ds-5);
   min-width: 0;
 }
-// The current selection spans the full width under both columns: it is a
+// The current selection takes a row of its own under the rest: it is a
 // read-out, not a control, and wrapping it beside the toggle crowded both.
+// `1 1 100%` is the flex equivalent of the `grid-column: 1 / -1` it replaces.
 .dash-head__sel {
-  grid-column: 1 / -1;
+  flex: 1 1 100%;
   padding-top: var(--ds-2);
   border-top: 1px solid var(--ds-border);
 }
-// Phone / small tablet: title first, controls under it, each control full width.
-@media (max-width: 860px) {
-  .dash-head { grid-template-columns: minmax(0, 1fr); }
-  .dash-head__controls { justify-content: flex-start; }
+// No width media query here any more: the wrap is driven by whether the text
+// can keep its 30rem, which is the actual constraint. A breakpoint guessed at
+// the viewport instead, and the page is 87.5rem wide up to 1600px and 120rem
+// beyond — so the same viewport width leaves very different room.
+@media (max-width: 560px) {
+  // Narrow enough that a labelled group per row reads better than a wrap.
+  .dash-head__controls { gap: var(--ds-2) var(--ds-3); }
 }
 
 // ── Risk Decisions call to action ────────────────────────────────────────────
